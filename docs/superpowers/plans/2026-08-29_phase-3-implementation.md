@@ -412,23 +412,23 @@ git commit -m "功能：完成有证据的数字自我问答"
 
 **Produces:** One cohesive, responsive and accessible Digital Self area without changing top-level navigation or breaking prior Home content.
 
-- [ ] **Step 1: Write integration RED tests**
+- [x] **Step 1: Write integration RED tests**
 
 Assert Home ordering, independent partial errors, all required empty/loading/error states, text+icon classifications, keyboard focus, relationship text equivalent, no score/radar/progress copy and existing Phase 1 / 2 Home sections.
 
-- [ ] **Step 2: Implement composition and responsive polish**
+- [x] **Step 2: Implement composition and responsive polish**
 
 Compose Profile, history, beliefs, relations and questions with the existing Living Archive tokens. Use 7/5 only where content benefits; keep 390px single-column with no horizontal overflow. Respect reduced motion.
 
-- [ ] **Step 3: Add E2E acceptance scenarios**
+- [x] **Step 3: Add E2E acceptance scenarios**
 
 Map tests exactly to P3-E2E-01 through 06, P3-AI-01 through 03 and P3-SEC-01. Use real local Supabase for ownership/history and controlled Fake Provider outputs for deterministic AI behavior.
 
-- [ ] **Step 4: Run focused and prior regression E2E**
+- [x] **Step 4: Run focused and prior regression E2E**
 
 Run Phase 3 E2E first, then the full suite. Inspect 1440px and 390px screenshots and run keyboard/accessibility assertions. Fix implementation, never weaken expectations.
 
-- [ ] **Step 5: Verify and commit**
+- [x] **Step 5: Verify and commit**
 
 Run component tests, lint, typecheck and full E2E. Commit:
 
