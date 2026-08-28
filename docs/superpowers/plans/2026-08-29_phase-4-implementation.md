@@ -66,23 +66,23 @@ Run `pnpm test src/features/worldline/rules.test.ts src/features/worldline/mappi
 - Produces RPCs: `create_custom_world_rules(jsonb)`, `create_worldline(uuid,text,uuid,uuid,jsonb,jsonb)`, `commit_worldline_turn(uuid,integer,text,text,jsonb,jsonb,jsonb)`, `fork_worldline_branch(uuid,text)`, `delete_worldline(uuid)`.
 - Produces tables: `world_template_versions`, `custom_world_rule_sets`, `worldlines`, `worldline_mappings`, `worldline_branches`, `worldline_events`.
 
-- [ ] **Step 1: Write the failing pgTAP contract**
+- [x] **Step 1: Write the failing pgTAP contract**
 
 Plan assertions for template read-only behavior, rule validation, custom ownership, cross-user snapshot denial, mapping membership, strength/limitation requirement, root state/event creation, event immutability, stale turn rollback, fork copy, parent independence, branch/event caps, delete isolation and account cascade.
 
-- [ ] **Step 2: Confirm RED against migration 016**
+- [x] **Step 2: Confirm RED against migration 016**
 
 Reset the database and run `00017_stateful_worldline_rls.sql`; require failure because the catalog and RPCs do not exist.
 
-- [ ] **Step 3: Implement migration 017**
+- [x] **Step 3: Implement migration 017**
 
 Seed the three version-1 templates, validate JSONB shapes in SQL, enable RLS on every private table, expose read-only owned selects and execute-only RPC mutations. Store previous/result state and next options on every event.
 
-- [ ] **Step 4: Verify database behavior**
+- [x] **Step 4: Verify database behavior**
 
 Reset migrations 001–017, then execute all pgTAP files through the standard CLI or the documented official pg_prove copy workaround. Require a nonzero file/assertion count and PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 Run `git diff --check`; commit `数据：完成有状态 Worldline 与分支隔离`.
 
