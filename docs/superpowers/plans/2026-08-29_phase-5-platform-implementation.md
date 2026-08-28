@@ -15,11 +15,11 @@
 **Files:**
 - Create: `docs/releases/2026-08-29_phase-5-baseline.md`
 
-- [ ] **Step 1: Record inherited release evidence**
+- [x] **Step 1: Record inherited release evidence**
 
 Record the exact Phase 4 commit, its 59/205 application result, 18/409 database result, 30/30 browser result, deterministic engine result, secret scan and remote hash equality.
 
-- [ ] **Step 2: Verify the new worktree**
+- [x] **Step 2: Verify the new worktree**
 
 Run `pnpm typecheck`, `git diff --check` and confirm `.env.local` plus dependencies are ignored/unmodified. Commit `验证：确认 Phase 5 前置基线`.
 
