@@ -181,15 +181,15 @@ Run component tests, typecheck, lint and diff check; commit `界面：完成 Wor
 - Consumes: Task 4 workspace/actions/API and Task 3 comparison.
 - Produces: the complete `/worldline` start/continue/compare experience while preserving the Lite archive.
 
-- [ ] **Step 1: Write failing integration tests**
+- [x] **Step 1: Write failing integration tests**
 
 Assert Real/Fiction headings, narrative and structured state agreement, valid choices, loading/error/retry, reload data, nested text branches, parent unchanged after fork, three comparison modes, empty states, no score/HUD and independent partial errors.
 
-- [ ] **Step 2: Implement the full workspace**
+- [x] **Step 2: Implement the full workspace**
 
 Use a desktop 7/5 grid and mobile single column. Put actual source boundary before fiction on mobile; use violet only for fictional state and retain the prior Lite result as a collapsed archive.
 
-- [ ] **Step 3: Verify and commit**
+- [x] **Step 3: Verify and commit**
 
 Run focused component tests, `pnpm verify` and `git diff --check`; commit `界面：完成完整 Worldline 多轮与分支体验`.
 

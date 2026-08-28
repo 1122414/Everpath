@@ -1,19 +1,25 @@
+import { requireCompletedProfile } from "@/features/auth/queries";
+import { getWorldlineWorkspace } from "@/features/worldline/full-queries";
 import { getLatestWorldlineSession } from "@/features/worldline/queries";
-import { WorldSelector } from "@/features/worldline/world-selector";
+import { WorldlineWorkspace } from "@/features/worldline/worldline-workspace";
 
 export default async function WorldlinePage() {
-  const latestSession = await getLatestWorldlineSession();
+  const profile = await requireCompletedProfile();
+  const [workspace, latestSession] = await Promise.all([
+    getWorldlineWorkspace(profile.id),
+    getLatestWorldlineSession().catch(() => null),
+  ]);
 
   return (
-    <div className="mx-auto grid max-w-4xl gap-8">
+    <div className="mx-auto grid max-w-6xl gap-8">
       <header>
-        <p className="text-sm font-semibold text-[var(--violet-600)]">Worldline Lite</p>
-        <h1 className="mt-2 text-4xl font-semibold tracking-tight">换一个世界，看见另一种可能</h1>
+        <p className="text-sm font-semibold text-[var(--violet-600)]">Worldline · 异世</p>
+        <h1 className="mt-2 text-4xl font-semibold tracking-tight">真实的我，进入另一组规则</h1>
         <p className="mt-3 max-w-2xl leading-7 text-[var(--text-secondary)]">
-          选择一个预设世界，以有限的真实档案生成一次短推演。现实依据与虚构内容会始终分开。
+          固定一个真实 Profile 版本，审核优势与限制映射，再持续推进、分支和比较。虚构经历不会写回真实人生档案。
         </p>
       </header>
-      <WorldSelector initialSession={latestSession} />
+      <WorldlineWorkspace data={workspace} liteSession={latestSession} />
     </div>
   );
 }

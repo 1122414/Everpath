@@ -15,6 +15,6 @@ export async function POST(request:Request){
   if(!context)return errorResponse(404,"NOT_FOUND","没有找到这条世界线分支。");
   if(context.currentSequence!==parsed.data.expectedSequence)return errorResponse(409,"STALE_BRANCH","世界线已在其他位置推进，请刷新。");
   let proposal;try{proposal=simulateWorldlineTurn(context,parsed.data.optionId);}catch{return errorResponse(422,"INVALID_TRANSITION","当前状态无法执行这个选择。");}
-  try{return Response.json(await commitWorldlineTurn({branchId:parsed.data.branchId,expectedSequence:parsed.data.expectedSequence,proposal}));}
+  try{const committed=await commitWorldlineTurn({branchId:parsed.data.branchId,expectedSequence:parsed.data.expectedSequence,proposal});return Response.json({...committed,narrative:proposal.narrative,eventSummary:proposal.eventSummary,ruleRationale:proposal.ruleRationale});}
   catch(error){if(error instanceof WorldlineStaleError || (error instanceof Error && /stale/i.test(error.message)))return errorResponse(409,"STALE_BRANCH","世界线已变化，请刷新后再选择。");return errorResponse(503,"SAVE_FAILED","状态没有保存，请重试。互联网叙事不会单独保留。");}
 }
