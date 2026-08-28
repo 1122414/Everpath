@@ -1,0 +1,10 @@
+import { requireCompletedProfile } from "@/features/auth/queries";
+import { PlatformWorkspace } from "@/features/platform/platform-workspace";
+import { getCompanionPlatformData,getExtensionPlatformData,getLibraryPlatformData,getPlatformPaths } from "@/features/platform/queries";
+import type { CompanionPlatformData,ExtensionPlatformData,LibraryPlatformData,PlatformPath } from "@/features/platform/types";
+
+const EMPTY_LIBRARY:LibraryPlatformData={versions:[],ownVersions:[],listings:[],adoptedVersionIds:[]};
+const EMPTY_EXTENSION:ExtensionPlatformData={definitions:[],grants:[],proposals:[]};
+const EMPTY_COMPANION:CompanionPlatformData={definitions:[],grants:[],suggestions:[],audits:[]};
+
+export default async function PlatformPage(){const profile=await requireCompletedProfile();const[libraryResult,pathsResult,extensionResult,companionResult]=await Promise.allSettled([getLibraryPlatformData(profile.id),getPlatformPaths(profile.id),getExtensionPlatformData(profile.id),getCompanionPlatformData(profile.id)]);const issues:string[]=[];if(libraryResult.status==="rejected")issues.push("Library 与 Marketplace");if(pathsResult.status==="rejected")issues.push("Path 授权范围");if(extensionResult.status==="rejected")issues.push("Extension");if(companionResult.status==="rejected")issues.push("Companion 与审计");const library=libraryResult.status==="fulfilled"?libraryResult.value:EMPTY_LIBRARY;const paths:PlatformPath[]=pathsResult.status==="fulfilled"?pathsResult.value:[];const extension=extensionResult.status==="fulfilled"?extensionResult.value:EMPTY_EXTENSION;const companion=companionResult.status==="fulfilled"?companionResult.value:EMPTY_COMPANION;return <div className="mx-auto grid max-w-6xl gap-8"><header><p className="text-sm font-semibold text-[var(--brand-primary)]">Everpath Platform · 本地试点</p><h1 className="mt-2 text-4xl font-semibold tracking-tight">万径</h1><p className="mt-3 max-w-3xl leading-7 text-[var(--text-secondary)]">发现有来源的 Path，发布不可变版本，并用可撤销的最小授权连接 Extension 与 Companion。浏览目录不会读取私人 Profile。</p></header><PlatformWorkspace library={library} paths={paths} extension={extension} companion={companion} issues={issues}/></div>}

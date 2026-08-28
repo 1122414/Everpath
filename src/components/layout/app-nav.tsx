@@ -11,6 +11,7 @@ const navigation = [
   { href: "/paths", label: "路径" },
   { href: "/life", label: "人生" },
   { href: "/worldline", label: "世界线" },
+  { href: "/platform", label: "万径" },
 ];
 
 export function AppNav({
@@ -48,7 +49,7 @@ export function AppNav({
       </div>
       <nav
         aria-label="移动主导航"
-        className="grid grid-cols-4 border-t border-[var(--border)] px-2 md:hidden"
+        className="grid grid-cols-5 border-t border-[var(--border)] px-2 md:hidden"
       >
         {navigation.map((item) => (
           <Link

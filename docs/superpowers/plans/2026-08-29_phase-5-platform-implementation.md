@@ -134,20 +134,20 @@ Run focused tests, typecheck, lint and diff check; commit `功能：完成 Exten
 - Create: `src/app/(app)/platform/page.tsx`
 - Create: `src/app/(app)/platform/loading.tsx`
 - Create: `src/app/(app)/platform/error.tsx`
-- Modify: `src/components/layout/app-header.tsx`
+- Modify: `src/components/layout/app-nav.tsx`
 
 **Interfaces:**
 - Produces free Marketplace adoption and qualified rating; paid-unavailable explanation; Path/data-scoped Companion advice, audit visibility and revoke; one secondary responsive control center.
 
-- [ ] **Step 1: Write failing component/action tests**
+- [x] **Step 1: Write failing component/action tests**
 
 Assert no checkout, no adopter identity, rating requires adoption, Companion exact scope, sourced suggestion, no auto-progress/Profile write, audit minimization and controls with accessible names.
 
-- [ ] **Step 2: Implement integrated platform page**
+- [x] **Step 2: Implement integrated platform page**
 
 Keep platform features below the core IA, use section-local status/errors and existing tokens, and preserve core routes when catalog/grant queries fail independently.
 
-- [ ] **Step 3: Verify and commit**
+- [x] **Step 3: Verify and commit**
 
 Run focused tests and `pnpm verify`; commit `界面：完成万径平台与权限控制中心`.
 
