@@ -128,19 +128,19 @@ Run focused tests, `pnpm typecheck`, `pnpm lint`, and `git diff --check`; commit
 - Produces: `getWorldlineWorkspace(userId)`, `createCustomWorldRulesAction`, `createWorldlineAction`, `forkWorldlineBranchAction`; `POST /api/worldline/turn` accepting `{branchId, optionId, expectedSequence}`.
 - Consumes: Task 2 RPCs and Task 3 engine.
 
-- [ ] **Step 1: Write failing action/API tests**
+- [x] **Step 1: Write failing action/API tests**
 
 Assert authentication before retrieval, strict input, owned snapshot/rules, mapping review, custom conflict messages, context-only server retrieval, stale 409, invalid 400, missing 404, validation 422, storage 503 and no raw error leakage.
 
-- [ ] **Step 2: Implement owned workspace loading**
+- [x] **Step 2: Implement owned workspace loading**
 
 Load catalog, at most 50 snapshots, Worldlines, branches and latest eight events with explicit user filters. Parse every JSON field before returning it to components.
 
-- [ ] **Step 3: Implement actions and turn route**
+- [x] **Step 3: Implement actions and turn route**
 
 Recompute initial state and turns server-side. Never trust client-provided rules, state, narrative, mapping source text or user id. Revalidate the RPC response.
 
-- [ ] **Step 4: Verify and commit**
+- [x] **Step 4: Verify and commit**
 
 Run focused Vitest, typecheck, lint and diff check; commit `功能：完成 Worldline 服务端原子流程`.
 
