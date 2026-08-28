@@ -155,15 +155,15 @@ Run focused Vitest, typecheck, lint and diff check; commit `功能：完成 Worl
 **Interfaces:**
 - Produces: accessible start wizard using Task 4 actions; emits a committed Worldline id only after snapshot, rules and mappings pass.
 
-- [ ] **Step 1: Write failing component tests**
+- [x] **Step 1: Write failing component tests**
 
 Cover preset preview/version/source, actual snapshot date/version, custom seven-field editor, all conflict errors, injection rejection, proposed mappings, confirm/reject/edit, required strength/limitation, loading and recoverable action errors.
 
-- [ ] **Step 2: Implement the launch flow**
+- [x] **Step 2: Implement the launch flow**
 
 Use ordinary fieldsets and buttons rather than an opaque chat. Display “真实档案 · 只读” next to sources and “仅影响这条世界线” next to mapping edits.
 
-- [ ] **Step 3: Verify and commit**
+- [x] **Step 3: Verify and commit**
 
 Run component tests, typecheck, lint and diff check; commit `界面：完成 Worldline 启动与映射审核`.
 
