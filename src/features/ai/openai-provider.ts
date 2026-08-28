@@ -4,6 +4,7 @@ import { ZodError } from "zod";
 
 import {
   AiProviderOutputError,
+  AiProviderSensitiveContextError,
   AiProviderTimeoutError,
   parseAiOutput,
   type AiProvider,
@@ -25,6 +26,10 @@ import {
   type NextActionsInput,
   type RoutePlanInput,
 } from "@/features/companion/schemas";
+import {
+  type ProfileCandidateInput,
+  type ProfileCandidatesResult,
+} from "@/features/digital-self/schemas";
 
 interface OpenAiProviderOptions {
   apiKey: string;
@@ -163,5 +168,14 @@ export class OpenAiProvider implements AiProvider {
       }
       throw error;
     }
+  }
+
+  async generateProfileCandidates(
+    input: ProfileCandidateInput,
+    signal?: AbortSignal,
+  ): Promise<ProfileCandidatesResult> {
+    void input;
+    void signal;
+    throw new AiProviderSensitiveContextError();
   }
 }

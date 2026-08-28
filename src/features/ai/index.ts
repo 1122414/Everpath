@@ -6,7 +6,10 @@ export type AiProviderAvailability =
   | { status: "ready"; provider: AiProvider }
   | {
       status: "unavailable";
-      reason: "missing_api_key" | "fake_provider_forbidden";
+      reason:
+        | "missing_api_key"
+        | "fake_provider_forbidden"
+        | "sensitive_context_disabled";
     };
 
 export function createAiProvider(
@@ -31,6 +34,18 @@ export function createAiProvider(
       model: environment.OPENAI_MODEL?.trim() || undefined,
     }),
   };
+}
+
+export function createSensitiveContextAiProvider(
+  environment: Record<string, string | undefined> = process.env,
+): AiProviderAvailability {
+  if (environment.AI_PROVIDER?.trim() === "fake") {
+    return createAiProvider(environment);
+  }
+  if (!environment.OPENAI_API_KEY?.trim()) {
+    return { status: "unavailable", reason: "missing_api_key" };
+  }
+  return { status: "unavailable", reason: "sensitive_context_disabled" };
 }
 
 export * from "./provider";

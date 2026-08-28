@@ -1,11 +1,16 @@
 import { describe, expect, test, vi } from "vitest";
 
 import { FakeAiProvider } from "./fake-provider";
-import { createAiProvider } from "./index";
+import { createAiProvider, createSensitiveContextAiProvider } from "./index";
 import { OpenAiProvider } from "./openai-provider";
-import { AiProviderOutputError, AiProviderTimeoutError } from "./provider";
+import {
+  AiProviderOutputError,
+  AiProviderSensitiveContextError,
+  AiProviderTimeoutError,
+} from "./provider";
 import type { RoutePlanInput } from "@/features/companion/schemas";
 import type { NextActionsInput } from "@/features/companion/schemas";
+import type { ProfileCandidateInput } from "@/features/digital-self/schemas";
 
 const { parseResponse } = vi.hoisted(() => ({
   parseResponse: vi.fn(),
@@ -80,6 +85,28 @@ function actionsInput(availableMinutes: number, withTrace = true): NextActionsIn
     recentTraces: withTrace
       ? [{ content: "上次练习在第八小节中断", happenedAt: "2026-08-28T08:00:00Z" }]
       : [],
+  };
+}
+
+function profileCandidateInput(sourceCount: 1 | 2): ProfileCandidateInput {
+  const evidence: ProfileCandidateInput["evidence"] = [
+    {
+      type: "record",
+      id: "12300000-0000-4000-8000-000000000001",
+      label: "第一次公开分享",
+      summary: "完成了清晰开场",
+      happenedAt: "2026-07-01T08:00:00Z",
+    },
+    {
+      type: "record",
+      id: "12300000-0000-4000-8000-000000000002",
+      label: "第二次公开分享",
+      summary: "收到结构清楚的反馈",
+      happenedAt: "2026-08-01T08:00:00Z",
+    },
+  ];
+  return {
+    evidence: evidence.slice(0, sourceCount),
   };
 }
 
@@ -186,6 +213,30 @@ describe("FakeAiProvider", () => {
     expect(result.usedTraceIndexes).toEqual([]);
     expect(result.contextNote).toContain("尚无近期足迹");
   });
+
+  test("两条证据产生有证据推断，一条证据只能产生不确定推断", async () => {
+    const provider = new FakeAiProvider();
+
+    const supported = await provider.generateProfileCandidates(profileCandidateInput(2));
+    const uncertain = await provider.generateProfileCandidates(profileCandidateInput(1));
+
+    expect(supported.candidates[0]).toMatchObject({
+      classification: "evidence_inference",
+      usedEvidenceIndexes: [0, 1],
+    });
+    expect(uncertain.candidates[0]).toMatchObject({
+      classification: "uncertain_inference",
+      usedEvidenceIndexes: [0],
+    });
+  });
+
+  test("非法 Profile 候选在返回前被结构化 Schema 拒绝", async () => {
+    const provider = new FakeAiProvider({ mode: "invalid" });
+
+    await expect(
+      provider.generateProfileCandidates(profileCandidateInput(2)),
+    ).rejects.toBeInstanceOf(AiProviderOutputError);
+  });
 });
 
 describe("createAiProvider", () => {
@@ -216,6 +267,18 @@ describe("createAiProvider", () => {
       reason: "fake_provider_forbidden",
     });
   });
+
+  test("敏感上下文工厂只允许本地 Fake Provider，不把真实密钥视为授权", () => {
+    expect(
+      createSensitiveContextAiProvider({ OPENAI_API_KEY: "test-key" }),
+    ).toEqual({
+      status: "unavailable",
+      reason: "sensitive_context_disabled",
+    });
+    expect(
+      createSensitiveContextAiProvider({ NODE_ENV: "test", AI_PROVIDER: "fake" }).status,
+    ).toBe("ready");
+  });
 });
 
 describe("OpenAiProvider", () => {
@@ -242,5 +305,15 @@ describe("OpenAiProvider", () => {
     expect(parseResponse.mock.calls[0]?.[0].instructions).toContain(
       "最多五条近期足迹",
     );
+  });
+
+  test("未获敏感数据出站授权时不向 OpenAI 发送数字自我证据", async () => {
+    parseResponse.mockClear();
+    const provider = new OpenAiProvider({ apiKey: "test-key" });
+
+    await expect(
+      provider.generateProfileCandidates(profileCandidateInput(2)),
+    ).rejects.toBeInstanceOf(AiProviderSensitiveContextError);
+    expect(parseResponse).not.toHaveBeenCalled();
   });
 });

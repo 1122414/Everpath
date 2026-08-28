@@ -20,6 +20,11 @@ import {
   type NextActionsInput,
   type RoutePlanInput,
 } from "@/features/companion/schemas";
+import {
+  profileCandidateInputSchema,
+  profileCandidatesResultSchemaFor,
+  type ProfileCandidateInput,
+} from "@/features/digital-self/schemas";
 
 type FakeMode = "success" | "timeout" | "invalid" | "empty";
 
@@ -257,6 +262,41 @@ export class FakeAiProvider implements AiProvider {
       nextActionsResultSchemaFor({
         availableMinutes: validInput.availableMinutes,
         traceCount: validInput.recentTraces.length,
+      }),
+      raw,
+    );
+  }
+
+  async generateProfileCandidates(
+    input: ProfileCandidateInput,
+    signal?: AbortSignal,
+  ) {
+    this.assertRequestCanRun(signal);
+    const validInput = profileCandidateInputSchema.parse(input);
+    const isSupported = validInput.evidence.length >= 2;
+    const usedEvidenceIndexes = isSupported ? [0, 1] : [0];
+    const raw = this.selectRaw({
+      candidates: [
+        {
+          category: "skill",
+          statement: isSupported
+            ? "多次记录支持这项实践正在形成更清晰的结构"
+            : "这项实践可能正在形成更清晰的结构",
+          normalizedTopic: "实践结构改善",
+          classification: isSupported
+            ? "evidence_inference"
+            : "uncertain_inference",
+          usedEvidenceIndexes,
+          limitation: isSupported
+            ? "仍需后续真实实践继续验证是否稳定"
+            : "目前只有一条直接证据，不能判断为稳定能力",
+        },
+      ],
+    });
+
+    return parseAiOutput(
+      profileCandidatesResultSchemaFor({
+        evidenceCount: validInput.evidence.length,
       }),
       raw,
     );

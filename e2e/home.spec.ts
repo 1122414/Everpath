@@ -40,7 +40,9 @@ test("此刻的我：空状态与真实变化聚合", async ({ page }) => {
   await expect(page.getByRole("heading", { name: pathTitle })).toBeVisible();
   await expect(page.getByText("当前阶段：稳定行动")).toBeVisible();
   await expect(page.getByText(new RegExp(reason))).toBeVisible();
-  await expect(page.getByText(belief)).toBeVisible();
+  await expect(
+    page.getByLabel("最近发生在我身上的变化").getByText(belief, { exact: true }),
+  ).toBeVisible();
   await expect(page.getByText(/Demo/i)).toHaveCount(0);
   await expect(page.getByText(/\d+%/)).toHaveCount(0);
 });

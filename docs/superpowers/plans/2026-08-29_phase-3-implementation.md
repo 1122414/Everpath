@@ -21,6 +21,7 @@
 - Current corrections never rewrite old snapshots. Deleted source bodies are never cached in Phase 3 tables.
 - Every source, node, review and AI reference is checked against `auth.uid()` in addition to RLS.
 - AI receives fixed columns, at most twelve Profile-candidate sources or sixteen answer sources, and no cookies, tokens, external page bodies or cross-user data.
+- Digital Self private evidence is not sent to real OpenAI without separate explicit authorization. `createSensitiveContextAiProvider` permits local Fake Provider only; a real API key returns `sensitive_context_disabled` before private context retrieval.
 - Main answer observations require real citations. Conflicts and insufficient evidence remain explicit. Diagnostic questions receive a non-diagnostic boundary.
 - PostgreSQL is the sole primary store. Do not add a graph or vector database.
 - `/now` keeps Phase 1 / 2 Home behavior. Digital Self failure must remain local to its module.
@@ -140,37 +141,37 @@ git commit -m "验证：确认 Phase 3 前置基线"
 - AI: `generateProfileCandidates(input, signal)` with at most twelve sources and zero-to-five pending candidates.
 - UI: `ProfileSection` with source labels, add fact, generate candidates, confirm, correct and reject.
 
-- [ ] **Step 1: Write DB RED tests**
+- [x] **Step 1: Write DB RED tests**
 
 Test enum/check constraints, exactly one typed source, anon denial, owner CRUD, user A denial for user B, cross-user source rejection, pending-only AI insertion, append-only review history, stale review failure, rejection preserving source, correction creating a user fact and old item, source deletion marking evidence missing, and account cascade.
 
 Run `pnpm exec supabase test db` and observe failures because migration 012 is absent.
 
-- [ ] **Step 2: Implement migration and verify DB GREEN**
+- [x] **Step 2: Implement migration and verify DB GREEN**
 
 Use explicit constraints, RLS and ownership triggers. RPCs lock owned rows and compare `expected_updated_at`. `sync_profile_facts` projects only user-declared Profile fields, Path state and explicit belief/correction/achievement records; it must not infer stable traits.
 
 Reset local DB and run all pgTAP tests until green.
 
-- [ ] **Step 3: Write Schema/projection/provider RED tests**
+- [x] **Step 3: Write Schema/projection/provider RED tests**
 
 Define all ten categories and three classifications. Test strict payloads; source index bounds; two-source minimum for evidence inference; single-source downgrade/rejection; zero-to-five candidates; no diagnosis/personality fields; projection of active/completed Paths; and no ability promotion from a Trace.
 
 Run affected Vitest files and confirm expected missing-contract failures.
 
-- [ ] **Step 4: Implement domain and provider GREEN**
+- [x] **Step 4: Implement domain and provider GREEN**
 
-Implement deterministic projection plus Zod contracts. Fake Provider returns one evidence inference for two corroborating sources and one uncertain inference for a single source. OpenAI uses `responses.parse` and instructions that require pending classification, citations and non-diagnostic language.
+Implement deterministic projection plus Zod contracts. Fake Provider returns one evidence inference for two corroborating sources and one uncertain inference for a single source. The sensitive-context provider factory rejects real OpenAI with `sensitive_context_disabled` before private context retrieval, and `OpenAiProvider.generateProfileCandidates` must make zero external requests.
 
-- [ ] **Step 5: Write API/action/component RED tests**
+- [x] **Step 5: Write API/action/component RED tests**
 
 Cover unauthenticated 401 without provider call, invalid 400, no evidence 422, unavailable 503, timeout 504, invalid citations 502, no partial writes, fixed source limits, owner-only review, source labels, non-color classification, preserved input and retry.
 
-- [ ] **Step 6: Implement API, actions and Profile UI**
+- [x] **Step 6: Implement API, actions and Profile UI**
 
 Load fixed owned columns server-side, map validated evidence indexes to typed sources, save candidates as pending, and use atomic review RPCs. Add `ProfileSection` after `CurrentSelf`; leave existing Home modules functioning if its query fails.
 
-- [ ] **Step 7: Verify and commit**
+- [x] **Step 7: Verify and commit**
 
 Run:
 
@@ -320,7 +321,7 @@ Assert bounded owned context, valid endpoint/evidence indexes, no unsupported re
 
 - [ ] **Step 4: Implement provider, route and review actions**
 
-Fake Provider emits deterministic record → belief and belief → Path proposals. OpenAI is instructed to use “可能影响 / 支持 / 挑战” and never assert diagnosis or proven causality. Map indexes only after validation.
+Fake Provider emits deterministic record → belief and belief → Path proposals. Real OpenAI relation generation remains disabled without separate explicit authorization. Map indexes only after validation and preserve “可能影响 / 支持 / 挑战” wording without diagnosis or proven causality.
 
 - [ ] **Step 5: Write and implement accessible text UI**
 
@@ -376,7 +377,7 @@ Fixtures cover timed expression improvement, conflicting work beliefs, insuffici
 
 - [ ] **Step 4: Implement Schema, retrieval and providers**
 
-Normalize bounded question tokens, select owned evidence with relation/category/recency relevance, and enforce total limits. Fake Provider produces deterministic evaluation results. OpenAI uses structured parse and the same fact/inference, conflict, insufficiency and diagnostic boundaries.
+Normalize bounded question tokens, select owned evidence with relation/category/recency relevance, and enforce total limits. Fake Provider produces deterministic evaluation results. Real OpenAI questions remain disabled before private context retrieval and external request unless separate explicit authorization is added; all local results keep the same fact/inference, conflict, insufficiency and diagnostic boundaries.
 
 - [ ] **Step 5: Write route/component RED tests**
 

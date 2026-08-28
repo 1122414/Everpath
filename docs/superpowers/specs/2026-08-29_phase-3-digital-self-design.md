@@ -87,7 +87,7 @@ AI 只生成 `evidence_inference` 或 `uncertain_inference`，并以 `pending` �
 
 `AiProvider.generateProfileCandidates` 接收当前用户最多十二条服务器选择的证据摘要，输出零至五条候选：分类、类别、陈述、主题、实际使用的证据索引与限制说明。Zod 约束引用范围、分类与最少证据数量。API 在验证索引并映射到真实所有权来源后才保存 `pending` 条目。
 
-Fake Provider 提供确定性候选用于本地测试；生产继续禁止 Fake Provider。真实 OpenAI 凭证不是本地阶段完成的必要条件，但生产上线前必须单独验证。
+Profile、Path 与人生记录属于高价值私有数据。Fake Provider 提供确定性候选用于本地测试；生产继续禁止 Fake Provider。专用敏感上下文 Provider 工厂只允许本地 Fake Provider。配置真实 OpenAI 凭证不等于授权外发：在用户尚未单独明确授权前，API 必须在读取私有上下文之前返回 `SENSITIVE_CONTEXT_DISABLED`，并且不得发起外部请求。手工事实、确定性投影与本地审阅仍可正常使用；未来若启用真实 OpenAI，必须先补充明确授权、数据范围说明和独立安全验收。
 
 ### 4.4 审阅与纠正
 
@@ -176,7 +176,7 @@ type DigitalSelfAnswer = {
 };
 ```
 
-主要观察必须至少引用一项真实输入；引用索引必须映射到当前用户来源。证据相互冲突时保留双方；证据不足时 `observations` 可以为空并明确缺少内容；涉及诊断时不回答诊断结论，只概括非诊断性记录并填充 `diagnosticBoundary`。回答使用“低 / 存在明显不确定性 / 高不确定性”等文字，不显示伪精确概率。
+主要观察必须至少引用一项真实输入；引用索引必须映射到当前用户来源。证据相互冲突时保留双方；证据不足时 `observations` 可以为空并明确缺少内容；涉及诊断时不回答诊断结论，只概括非诊断性记录并填充 `diagnosticBoundary`。回答使用“低 / 存在明显不确定性 / 高不确定性”等文字，不显示伪精确概率。本地固定评测使用 Fake Provider；没有单独明确授权时，真实外部 Provider 必须在读取私有上下文之前禁用。
 
 `digital_self_answer_sessions` 保存问题、已验证回答与来源 ID/标签/日期，不复制来源全文。来源删除后引用显示不可用。无效引用、Schema 失败、超时或数据库保存失败均不返回“已保存”状态。
 
@@ -264,4 +264,4 @@ pgTAP 覆盖 Profile Item、来源、审阅、快照、信念版本、Life Relat
 
 Phase 3 只有在全部 Must Have、数据库测试、单元 / API / 组件测试、生产构建、Phase 1 / 2 回归、Phase 3 E2E、AI groundedness 固定评测、双用户隐私检查和 1440/390 视觉验收都有新鲜通过记录时才算本地完成。
 
-若没有真实 OpenAI 凭证、托管 Supabase 或 Vercel 环境，只能声明本地 Fake Provider 与本地服务验收通过，不能声明生产环境就绪。Phase 4 只能读取已通过上述边界的 Digital Self 数据，不得自行放宽事实、推断、历史或隐私语义。
+即使配置真实 OpenAI 凭证，敏感上下文外发在获得单独明确授权前仍必须禁用；本地验收只允许 Fake Provider。没有托管 Supabase、Vercel 与真实敏感上下文授权验证时，只能声明本地 Fake Provider 与本地服务验收通过，不能声明生产环境就绪。Phase 4 只能读取已通过上述边界的 Digital Self 数据，不得自行放宽事实、推断、历史或隐私语义。

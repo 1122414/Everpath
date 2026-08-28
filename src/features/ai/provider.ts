@@ -12,6 +12,10 @@ import type {
   RoutePlanDraft,
   RoutePlanInput,
 } from "@/features/companion/schemas";
+import type {
+  ProfileCandidateInput,
+  ProfileCandidatesResult,
+} from "@/features/digital-self/schemas";
 
 export interface AiProvider {
   generatePathDraft(input: PathDraftInput, signal?: AbortSignal): Promise<PathDraft>;
@@ -23,6 +27,10 @@ export interface AiProvider {
     input: NextActionsInput,
     signal?: AbortSignal,
   ): Promise<NextActionsResult>;
+  generateProfileCandidates(
+    input: ProfileCandidateInput,
+    signal?: AbortSignal,
+  ): Promise<ProfileCandidatesResult>;
   generateWorldlineLite(
     input: WorldlineLiteInput,
     signal?: AbortSignal,
@@ -44,6 +52,15 @@ export class AiProviderOutputError extends Error {
   constructor(options?: ErrorOptions) {
     super("AI 返回的数据不符合要求，请重试。", options);
     this.name = "AiProviderOutputError";
+  }
+}
+
+export class AiProviderSensitiveContextError extends Error {
+  readonly code = "AI_SENSITIVE_CONTEXT_DISABLED";
+
+  constructor() {
+    super("数字自我证据的外部 AI 处理尚未获得明确授权。");
+    this.name = "AiProviderSensitiveContextError";
   }
 }
 
