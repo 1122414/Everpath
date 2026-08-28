@@ -31,7 +31,7 @@ test("Worldline Lite：档案不足、成功推演、失败恢复与会话持久
   await page.getByRole("button", { name: "确认建立 Path" }).click();
 
   await page.goto("/worldline");
-  await page.getByRole("radio", { name: /赛博都市/ }).check();
+  await page.getByRole("group", { name: "选择一个预设世界" }).getByRole("radio", { name: /赛博都市/ }).check();
   await page.getByRole("button", { name: "开始短推演" }).click();
 
   await expect(page.getByRole("heading", { name: "这个世界中的你" })).toBeVisible();

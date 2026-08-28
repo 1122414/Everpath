@@ -16,10 +16,12 @@ export async function addLifeRecord(page: Page, content: string, type = "trace")
   await page.getByRole("button", { name: "保存记录" }).click();
 }
 
-export async function addProfileFact(page: Page, statement: string, topic: string) {
+export async function addProfileFact(page: Page, statement: string, topic: string, category = "preference") {
   const form = page.getByRole("button", { name: "添加用户事实" }).locator("xpath=ancestor::form");
+  await form.getByLabel("类别").selectOption(category);
   await form.getByLabel("生效日期").fill("2026-08-29");
   await form.getByLabel("事实陈述").fill(statement);
   await form.getByLabel("主题").fill(topic);
   await form.getByRole("button", { name: "添加用户事实" }).click();
+  await page.getByText(statement, { exact: true }).first().waitFor();
 }

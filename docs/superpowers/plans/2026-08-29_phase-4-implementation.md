@@ -205,19 +205,19 @@ Run focused component tests, `pnpm verify` and `git diff --check`; commit `界�
 **Interfaces:**
 - Produces: browser evidence for P4-E2E-01–07, P4-SEC-01/02 and responsive acceptance.
 
-- [ ] **Step 1: Write and run Phase 4 E2E**
+- [x] **Step 1: Write and run Phase 4 E2E**
 
 Cover two templates, strength plus limitation, two-turn reload, stale/invalid recovery, fork independence, two snapshot comparison, custom conflict/injection and no fiction on `/now` or `/life`.
 
-- [ ] **Step 2: Add responsive and keyboard checks**
+- [x] **Step 2: Add responsive and keyboard checks**
 
 Capture 1440 × 900 and 390 × 844 screenshots, assert no horizontal overflow, visible keyboard focus, accessible control names, textual branch view and explicit Real/Fiction labels.
 
-- [ ] **Step 3: Run full browser regression**
+- [x] **Step 3: Run full browser regression**
 
 Run `pnpm test:e2e`; preserve all Phase 1–3 scenarios and fix implementation rather than weakening assertions.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 Inspect both screenshots, run diff check and commit `测试：完成 Phase 4 世界线浏览器验收`.
 
