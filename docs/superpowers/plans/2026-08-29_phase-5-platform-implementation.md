@@ -109,15 +109,15 @@ Run focused tests, typecheck, lint and diff check; commit `功能：完成 Path 
 **Interfaces:**
 - Produces manual GitHub pilot grant, normalized activity import, proposal edit/confirm/ignore, duplicate outcome, provenance display and immediate revoke.
 
-- [ ] **Step 1: Write failing action and UI tests**
+- [x] **Step 1: Write failing action and UI tests**
 
 Assert exact Path/type grant, HTTPS source, no record before confirm, edited proposal confirmation, duplicate id stability, ignored-repeat stability, revoke denial, partial failure and no credential controls.
 
-- [ ] **Step 2: Implement bounded proposal workflow**
+- [x] **Step 2: Implement bounded proposal workflow**
 
 Client sends only reviewed activity/candidate fields. Server checks authentication and delegates ownership/idempotency to the RPCs. Errors stay inside this panel.
 
-- [ ] **Step 3: Verify and commit**
+- [x] **Step 3: Verify and commit**
 
 Run focused tests, typecheck, lint and diff check; commit `功能：完成 Extension 候选确认与撤销`.
 

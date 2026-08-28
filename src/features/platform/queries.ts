@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { createServerClient } from "@/lib/supabase/server";
 import { libraryPublicationSchema } from "./schemas";
-import type { LibraryPlatformData,LibraryVersion,MarketplaceListing,PlatformPath } from "./types";
+import type { ExtensionPlatformData,LibraryPlatformData,LibraryVersion,MarketplaceListing,PlatformPath } from "./types";
 
 function libraryVersion(row:Record<string,unknown>):LibraryVersion{
   const parsed=libraryPublicationSchema.parse({pathKey:row.path_key,sourceType:row.source_type,title:row.title,type:row.type,goal:row.goal,targetAudience:row.target_audience,stages:row.stages,progressionReferences:row.progression_references,recommendedResources:row.recommended_resources,commonStalls:row.common_stalls,applicableConditions:row.applicable_conditions,unsuitableConditions:row.unsuitable_conditions,updateCommitment:row.update_commitment});
@@ -25,3 +25,16 @@ export async function getLibraryPlatformData(userId:string):Promise<LibraryPlatf
 }
 
 export async function getPlatformPaths(userId:string):Promise<PlatformPath[]>{const supabase=await createServerClient();const{data,error}=await supabase.from("paths").select("id,title,type,goal,current_stage_id,path_stages(id,title)").eq("user_id",userId).order("updated_at",{ascending:false});if(error)throw new Error("Path 范围暂时无法读取");return((data??[]) as unknown as Array<Record<string,unknown>>).map((row)=>{const stages=z.array(z.object({id:z.string(),title:z.string()})).parse(row.path_stages??[]);return{id:z.string().uuid().parse(row.id),title:z.string().parse(row.title),type:z.enum(["skill","cultivation","career","body","creation","exploration"]).parse(row.type),goal:z.string().parse(row.goal),currentStageTitle:stages.find((stage)=>stage.id===row.current_stage_id)?.title??null};});}
+
+export async function getExtensionPlatformData(userId:string):Promise<ExtensionPlatformData>{
+  const supabase=await createServerClient();const[definitionsResult,grantsResult,activitiesResult,proposalsResult]=await Promise.all([
+    supabase.from("extension_definitions").select("id,key,name,source_label,allowed_record_types,description").eq("enabled",true),
+    supabase.from("extension_grants").select("id,extension_id,status,allowed_record_types,allowed_path_ids,created_at,revoked_at,last_activity_at").eq("user_id",userId),
+    supabase.from("external_activities").select("id,external_id,occurred_at,source_url,grant_id").eq("user_id",userId),
+    supabase.from("trace_proposals").select("id,activity_id,grant_id,status,suggested_type,content,target_path_ids,rationale").eq("user_id",userId).order("created_at",{ascending:false}),
+  ]);if(definitionsResult.error||grantsResult.error||activitiesResult.error||proposalsResult.error)throw new Error("Extension 数据暂时无法读取");
+  const definitions=((definitionsResult.data??[]) as unknown as Array<Record<string,unknown>>).map((row)=>({id:z.string().uuid().parse(row.id),key:z.string().parse(row.key),name:z.string().parse(row.name),sourceLabel:z.string().parse(row.source_label),allowedRecordTypes:z.array(z.enum(["trace","milestone","belief","correction","achievement"])).parse(row.allowed_record_types),description:z.string().parse(row.description)}));
+  const grants=((grantsResult.data??[]) as unknown as Array<Record<string,unknown>>).map((row)=>({id:z.string().uuid().parse(row.id),extensionId:z.string().uuid().parse(row.extension_id),status:z.enum(["active","revoked"]).parse(row.status),allowedRecordTypes:z.array(z.string()).parse(row.allowed_record_types),allowedPathIds:z.array(z.string().uuid()).parse(row.allowed_path_ids),createdAt:z.string().parse(row.created_at),revokedAt:z.string().nullable().parse(row.revoked_at),lastActivityAt:z.string().nullable().parse(row.last_activity_at)}));
+  const activities=new Map(((activitiesResult.data??[]) as unknown as Array<Record<string,unknown>>).map((row)=>[String(row.id),row]));
+  const proposals=((proposalsResult.data??[]) as unknown as Array<Record<string,unknown>>).map((row)=>{const activity=activities.get(String(row.activity_id))??{};const grant=grants.find((item)=>item.id===row.grant_id);const definition=definitions.find((item)=>item.id===grant?.extensionId);return{id:z.string().uuid().parse(row.id),grantId:z.string().uuid().parse(row.grant_id),status:z.enum(["proposed","confirmed","ignored","unavailable"]).parse(row.status),suggestedType:z.enum(["trace","milestone","belief","correction","achievement"]).parse(row.suggested_type),content:z.string().parse(row.content),targetPathIds:z.array(z.string().uuid()).parse(row.target_path_ids),rationale:z.string().parse(row.rationale),occurredAt:z.string().parse(activity.occurred_at),externalId:z.string().parse(activity.external_id),sourceUrl:z.string().parse(activity.source_url),sourceLabel:definition?.sourceLabel??"外部来源"};});return{definitions,grants,proposals};
+}
