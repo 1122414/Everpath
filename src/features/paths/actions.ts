@@ -13,6 +13,7 @@ import {
   traceCreateSchema,
 } from "./schema";
 import type { PathType } from "./types";
+import { pathTemplateReferenceSchema } from "@/features/templates/schema";
 
 export type PathFormValues = {
   title: string;
@@ -70,18 +71,46 @@ export async function createPath(formData: FormData): Promise<PathActionResult> 
 
   const supabase = await createServerClient();
   const stages = normalizeStages(parsed.data.stages);
-  const { error } = await supabase.rpc("create_path_with_stages", {
+  const templateKey = stringValue(formData, "templateKey");
+  const rawTemplateVersion = stringValue(formData, "templateVersion");
+  const templateReference = templateKey || rawTemplateVersion
+    ? pathTemplateReferenceSchema.safeParse({
+        key: templateKey,
+        version: Number(rawTemplateVersion),
+      })
+    : null;
+
+  if (templateReference && !templateReference.success) {
+    return {
+      ok: false,
+      formError: "官方模板版本无效，请重新选择。",
+      fieldErrors: {},
+      values,
+    };
+  }
+
+  const stagePayload = stages.map((stage) => ({
+    title: stage.title,
+    description: stage.description,
+    completionCriteria: stage.completionCriteria,
+  }));
+  const rpcResult = templateReference
+    ? await supabase.rpc("create_path_from_template", {
+        p_template_key: templateReference.data.key,
+        p_template_version: templateReference.data.version,
+        p_title: parsed.data.title,
+        p_type: parsed.data.type,
+        p_goal: parsed.data.goal,
+        p_stages: stagePayload,
+      })
+    : await supabase.rpc("create_path_with_stages", {
     p_title: parsed.data.title,
     p_type: parsed.data.type,
     p_goal: parsed.data.goal,
-    p_stages: stages.map((stage) => ({
-      title: stage.title,
-      description: stage.description,
-      completionCriteria: stage.completionCriteria,
-    })),
-  });
+        p_stages: stagePayload,
+      });
 
-  if (error) {
+  if (rpcResult.error) {
     return {
       ok: false,
       formError: "创建 Path 失败，请稍后重试。",

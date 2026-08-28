@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { createPath, type PathActionResult } from "./actions";
 import type { EditablePathDraft } from "./ai-draft-schema";
 import { PATH_TYPE_LABELS, PATH_TYPES, type PathType } from "./types";
+import type { PathTemplateReference } from "@/features/templates/types";
 
 type StageRow = {
   key: string;
@@ -24,7 +25,13 @@ const initialStages: StageRow[] = [
 
 type PathFormInitialValues = Partial<EditablePathDraft>;
 
-export function PathForm({ initialValues = {} }: { initialValues?: PathFormInitialValues }) {
+export function PathForm({
+  initialValues = {},
+  templateReference,
+}: {
+  initialValues?: PathFormInitialValues;
+  templateReference?: PathTemplateReference;
+}) {
   const initialStageRows =
     initialValues.stages && initialValues.stages.length >= 2
       ? initialValues.stages.map((stage, index) => ({
@@ -78,6 +85,12 @@ export function PathForm({ initialValues = {} }: { initialValues?: PathFormIniti
 
   return (
     <form action={submit} className="grid gap-8" noValidate>
+      {templateReference ? (
+        <>
+          <input type="hidden" name="templateKey" value={templateReference.key} />
+          <input type="hidden" name="templateVersion" value={templateReference.version} />
+        </>
+      ) : null}
       {result?.formError ? (
         <p role="alert" className="rounded-[var(--radius-control)] bg-[var(--coral-100)] px-4 py-3 text-sm text-[var(--danger)]">
           {result.formError}

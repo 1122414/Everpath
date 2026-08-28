@@ -16,6 +16,8 @@ type PathRow = {
   goal: string;
   status: string;
   current_stage_id: string | null;
+  template_key: string | null;
+  template_version: number | null;
   created_at: string;
   updated_at: string;
   path_stages: Array<{
@@ -55,6 +57,8 @@ function mapPath(row: PathRow): Path {
     goal: row.goal,
     status: row.status as PathStatus,
     currentStageId: row.current_stage_id,
+    templateKey: row.template_key,
+    templateVersion: row.template_version,
     stages: [...row.path_stages]
       .filter((stage) => stage.is_active)
       .sort((a, b) => a.position - b.position)
@@ -65,7 +69,7 @@ function mapPath(row: PathRow): Path {
 }
 
 const pathSelect =
-  "id,title,type,goal,status,current_stage_id,created_at,updated_at,path_stages!path_stages_path_id_fkey(id,path_id,position,title,description,completion_criteria,practice_actions,is_active,route_revision)";
+  "id,title,type,goal,status,current_stage_id,template_key,template_version,created_at,updated_at,path_stages!path_stages_path_id_fkey(id,path_id,position,title,description,completion_criteria,practice_actions,is_active,route_revision)";
 
 export async function listPathsForCurrentUser(): Promise<Path[]> {
   const supabase = await createServerClient();

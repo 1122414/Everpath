@@ -34,6 +34,11 @@ export function PathDetail({
       <header>
         <Tag status="success">{PATH_TYPE_LABELS[path.type]}</Tag>
         <h1 className="mt-4 text-4xl font-semibold tracking-tight">{path.title}</h1>
+        {path.templateKey && path.templateVersion ? (
+          <p className="mt-2 text-sm font-semibold text-[var(--brand-primary)]">
+            Everpath 官方模板 · {path.templateKey} · v{path.templateVersion}
+          </p>
+        ) : null}
         <p className="mt-3 max-w-3xl text-lg leading-8 text-[var(--text-secondary)]">{path.goal}</p>
       </header>
 

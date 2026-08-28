@@ -22,6 +22,11 @@ export function PathCard({ path }: { path: Path }) {
               {path.title}
             </Link>
           </h3>
+          {path.templateKey && path.templateVersion ? (
+            <p className="mt-2 text-xs text-[var(--text-secondary)]">
+              Everpath 官方模板 · v{path.templateVersion}
+            </p>
+          ) : null}
         </div>
       </div>
       <p className="mt-3 line-clamp-2 text-sm leading-6 text-[var(--text-secondary)]">{path.goal}</p>

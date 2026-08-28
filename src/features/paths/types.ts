@@ -46,6 +46,8 @@ export type Path = {
   goal: string;
   status: PathStatus;
   currentStageId: string | null;
+  templateKey?: string | null;
+  templateVersion?: number | null;
   stages: PathStage[];
   createdAt: string;
   updatedAt: string;
