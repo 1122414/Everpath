@@ -443,11 +443,11 @@ git commit -m "界面：完成数字自我整合体验"
 
 **Produces:** Fresh local verification record, exit-criteria audit, external-readiness boundary and pushed `codex/phase-3` branch.
 
-- [ ] **Step 1: Audit scope and exit criteria**
+- [x] **Step 1: Audit scope and exit criteria**
 
 Re-read product scope, approved spec and this plan. Map every exit criterion to code plus fresh evidence. Search for forbidden score/diagnostic/graph scope, placeholders, secrets and unrelated changes.
 
-- [ ] **Step 2: Run full application gate**
+- [x] **Step 2: Run full application gate**
 
 ```bash
 pnpm verify
@@ -455,7 +455,7 @@ pnpm verify
 
 Record exact Vitest file/test counts and build result.
 
-- [ ] **Step 3: Run clean database gate**
+- [x] **Step 3: Run clean database gate**
 
 ```bash
 pnpm exec supabase db reset --local
@@ -464,7 +464,7 @@ pnpm exec supabase test db
 
 Record migrations 001–016 and exact pgTAP counts.
 
-- [ ] **Step 4: Run complete browser and groundedness gates**
+- [x] **Step 4: Run complete browser and groundedness gates**
 
 ```bash
 pnpm test:e2e
@@ -473,11 +473,11 @@ pnpm test src/features/digital-self/grounded-evaluation.test.ts
 
 Record Phase 1 / 2 regressions, Phase 3 acceptance counts, both viewport checks and grounded-answer scenarios.
 
-- [ ] **Step 5: Security and privacy review**
+- [x] **Step 5: Security and privacy review**
 
 Review RLS, RPC ownership, fixed context limits, deletion behavior, error redaction and repository secret scan. State any unverified hosted-service risk explicitly.
 
-- [ ] **Step 6: Write release record and commit**
+- [x] **Step 6: Write release record and commit**
 
 Run `git diff --check` and commit:
 
@@ -485,7 +485,7 @@ Run `git diff --check` and commit:
 git commit -m "验证：完成 Phase 3 发布验收"
 ```
 
-- [ ] **Step 7: Push and verify remote**
+- [x] **Step 7: Push and verify remote**
 
 Push `codex/phase-3` to `origin`, then compare local and remote commit hashes. Do not claim remote completion until they match.
 
