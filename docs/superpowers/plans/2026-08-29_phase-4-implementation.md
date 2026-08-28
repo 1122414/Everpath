@@ -99,19 +99,19 @@ Run `git diff --check`; commit `数据：完成有状态 Worldline 与分支隔�
 - Produces: `getWorldlineOptions(context): WorldlineOption[]`, `simulateWorldlineTurn(context, optionId): TransitionProposal`, `compareWorldlineViews(a,b): WorldlineComparison`.
 - Consumes: Task 1 rules, mappings and state schemas.
 
-- [ ] **Step 1: Write failing transition tests**
+- [x] **Step 1: Write failing transition tests**
 
 Cover education, society, technology/supernatural, resource and mortality effects; both a strength and limitation reference; relationship/asset/identity changes; two-to-three next choices; stable deterministic output; invalid option rejection; turn and collection caps.
 
-- [ ] **Step 2: Implement the pure engine**
+- [x] **Step 2: Implement the pure engine**
 
 Generate option ids from bounded rule categories, apply only allow-listed changes, validate the complete next state and generate narrative from the accepted structured delta.
 
-- [ ] **Step 3: Write failing comparison tests**
+- [x] **Step 3: Write failing comparison tests**
 
 Cover same-world branches, same snapshot/different rules and same rules/different snapshots. Assert structured differences and absence of `score`, `%`, winner and personality ranking.
 
-- [ ] **Step 4: Implement comparison and verify**
+- [x] **Step 4: Implement comparison and verify**
 
 Run focused tests, `pnpm typecheck`, `pnpm lint`, and `git diff --check`; commit `功能：完成 Worldline 状态迁移与对比引擎`.
 
