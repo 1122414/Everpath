@@ -1,8 +1,10 @@
 import {
   nextActionsResultSchema,
   routePlanDraftSchema,
+  safeResourceRecommendationsSchema,
   type NextActionsResult,
   type RoutePlanDraft,
+  type SafeResourceRecommendation,
 } from "./schemas";
 import type { PlanningContext } from "./types";
 
@@ -47,5 +49,25 @@ export async function requestNextActions(input: {
       : null,
   );
   if (!parsed.success) throw new Error("next_actions_invalid");
+  return parsed.data;
+}
+
+export async function requestResources(input: {
+  pathId: string;
+}): Promise<SafeResourceRecommendation[]> {
+  const response = await fetch("/api/companion/resources", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(input),
+  });
+  const body: unknown = await response.json().catch(() => null);
+  if (!response.ok) throw new Error("resource_recommendation_failed");
+
+  const parsed = safeResourceRecommendationsSchema.safeParse(
+    typeof body === "object" && body !== null && "resources" in body
+      ? body.resources
+      : null,
+  );
+  if (!parsed.success) throw new Error("resource_recommendation_invalid");
   return parsed.data;
 }

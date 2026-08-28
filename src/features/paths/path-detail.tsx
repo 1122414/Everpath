@@ -6,6 +6,7 @@ import { StageRoute } from "./stage-route";
 import { TraceForm } from "./trace-form";
 import { RoutePlanner } from "@/features/companion/route-planner";
 import { NextActionsPanel } from "@/features/companion/next-actions-panel";
+import { ResourcePanel } from "@/features/companion/resource-panel";
 
 function formatDate(value: string) {
   return new Intl.DateTimeFormat("zh-CN", {
@@ -78,6 +79,7 @@ export function PathDetail({
           currentStagePosition={Math.max(1, currentIndex + 1)}
         />
         <NextActionsPanel pathId={path.id} />
+        <ResourcePanel pathId={path.id} />
       </section>
 
       <section aria-labelledby="traces-heading" className="grid gap-5">

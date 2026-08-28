@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { pathTypeSchema } from "@/features/ai/schemas";
+import { RESOURCE_CATEGORIES } from "./resource-provider";
 
 export const learningPreferenceSchema = z.enum([
   "reading",
@@ -185,6 +186,23 @@ export function nextActionsResultSchemaFor({
   });
 }
 
+export const resourceCategorySchema = z.enum(RESOURCE_CATEGORIES);
+
+export const safeResourceRecommendationSchema = z
+  .object({
+    title: z.string().trim().min(1).max(300),
+    url: z.string().url().refine((value) => value.startsWith("https://")),
+    provider: z.string().trim().min(1).max(160),
+    category: resourceCategorySchema,
+    reason: z.string().trim().min(1).max(500),
+    suggestedUse: z.string().trim().min(1).max(500),
+  })
+  .strict();
+
+export const safeResourceRecommendationsSchema = z
+  .array(safeResourceRecommendationSchema)
+  .max(3);
+
 export type RoutePlanRequest = z.infer<typeof routePlanRequestSchema>;
 export type RoutePlanInput = z.infer<typeof routePlanInputSchema>;
 export type RoutePlanDraft = z.infer<typeof routePlanDraftSchema>;
@@ -193,3 +211,4 @@ export type NextActionsRequest = z.infer<typeof nextActionsRequestSchema>;
 export type NextActionsInput = z.infer<typeof nextActionsInputSchema>;
 export type NextAction = z.infer<typeof nextActionSchema>;
 export type NextActionsResult = z.infer<typeof nextActionsResultSchema>;
+export type SafeResourceRecommendation = z.infer<typeof safeResourceRecommendationSchema>;
