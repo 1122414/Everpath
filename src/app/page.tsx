@@ -9,7 +9,7 @@ export default function Home() {
           万径 Everpath
         </h1>
         <p className="mt-5 max-w-2xl text-lg leading-8 text-zinc-600">
-          Phase 0 工程基线。产品范围、设计规范与实施计划已经进入仓库，应用功能将在验证基线完成后逐步实现。
+          Phase 0 已就绪。产品范围、设计规范与实施计划已经进入仓库，应用功能将在验证基线完成后逐步实现。
         </p>
         <div className="mt-8 flex flex-wrap gap-3 text-sm text-zinc-700">
           <span className="rounded-full bg-emerald-50 px-4 py-2">Next.js</span>

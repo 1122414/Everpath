@@ -47,3 +47,13 @@ bash scripts/check-secrets.sh
 - Stateful Worldline、自定义世界规则、Chat RPG。
 - 社区、好友、Feed、排行榜、Marketplace、Extension SDK。
 - 第三方活动同步、原生 App、总等级、经验值、百分比成长和连续打卡奖励。
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+# This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
