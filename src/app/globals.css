@@ -1,19 +1,211 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f7f5ef;
-  --foreground: #20231f;
+  --ivory-50: #fcfbf7;
+  --ivory-100: #f7f5ef;
+  --ivory-200: #eeeae0;
+
+  --ink-900: #20231f;
+  --ink-700: #454a44;
+  --ink-500: #73776f;
+  --ink-300: #b8bbb4;
+
+  --green-800: #29493a;
+  --green-700: #355c4a;
+  --green-600: #456e59;
+  --green-500: #557b65;
+  --green-100: #e5eee8;
+
+  --gold-600: #b48747;
+  --gold-500: #c69a58;
+  --gold-100: #f3e9d7;
+
+  --violet-600: #756a8a;
+  --violet-100: #ece8f1;
+
+  --blue-500: #70809b;
+  --blue-100: #e8edf3;
+
+  --coral-500: #b36a5e;
+  --coral-100: #f2e4e1;
+
+  --bg-page: var(--ivory-100);
+  --bg-surface: #ffffff;
+  --bg-surface-soft: var(--ivory-50);
+  --text-primary: var(--ink-900);
+  --text-secondary: var(--ink-500);
+  --text-muted: var(--ink-300);
+  --brand-primary: var(--green-700);
+  --brand-hover: var(--green-800);
+  --brand-soft: var(--green-100);
+  --path-accent: var(--green-500);
+  --milestone-accent: var(--gold-500);
+  --belief-accent: var(--blue-500);
+  --correction-accent: var(--coral-500);
+  --worldline-accent: var(--violet-600);
+
+  --border: var(--ivory-200);
+  --border-strong: #d9d5ca;
+  --focus-ring: var(--green-600);
+  --danger: #a33f3f;
+  --danger-hover: #873434;
+
+  --font-size-display: 3.5rem;
+  --line-height-display: 4rem;
+  --font-size-page-title: 2.25rem;
+  --line-height-page-title: 2.75rem;
+  --font-size-section-title: 1.5rem;
+  --line-height-section-title: 2rem;
+  --font-size-card-title: 1.125rem;
+  --line-height-card-title: 1.625rem;
+  --font-size-body: 1rem;
+  --line-height-body: 1.5rem;
+  --font-size-meta: 0.8125rem;
+  --line-height-meta: 1.25rem;
+  --font-size-caption: 0.75rem;
+  --line-height-caption: 1.125rem;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+
+  --radius-control: 0.75rem;
+  --radius-card: 1rem;
+  --radius-pill: 999px;
+  --shadow-control: 0 1px 2px rgb(32 35 31 / 0.08);
+  --shadow-card: 0 8px 28px rgb(32 35 31 / 0.07);
+  --shadow-dialog: 0 24px 64px rgb(32 35 31 / 0.18);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-background: var(--bg-page);
+  --color-foreground: var(--text-primary);
   --font-sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", Arial,
     sans-serif;
+  --font-serif: "Noto Serif SC", "Songti SC", STSong, serif;
+}
+
+* {
+  border-color: var(--border);
+}
+
+html {
+  background: var(--bg-page);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--bg-page);
+  color: var(--text-primary);
   font-family: var(--font-sans);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+}
+
+::selection {
+  background: var(--brand-soft);
+  color: var(--text-primary);
+}
+
+@layer components {
+  .showcase-card {
+    display: grid;
+    gap: var(--space-6);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--bg-surface);
+    padding: var(--space-6);
+    box-shadow: var(--shadow-card);
+  }
+
+  .showcase-title {
+    font-size: var(--font-size-card-title);
+    font-weight: 600;
+    line-height: var(--line-height-card-title);
+  }
+
+  .everpath-overlay[data-state="open"] {
+    animation: everpath-overlay-in 200ms ease-out both;
+  }
+
+  .everpath-overlay[data-state="closed"] {
+    animation: everpath-overlay-out 150ms ease-in both;
+  }
+
+  .everpath-dialog-content[data-state="open"] {
+    animation: everpath-dialog-in 220ms ease-out both;
+  }
+
+  .everpath-dialog-content[data-state="closed"] {
+    animation: everpath-dialog-out 160ms ease-in both;
+  }
+
+  .everpath-drawer-content[data-state="open"] {
+    animation: everpath-drawer-in 220ms ease-out both;
+  }
+
+  .everpath-drawer-content[data-state="closed"] {
+    animation: everpath-drawer-out 180ms ease-in both;
+  }
+}
+
+@keyframes everpath-overlay-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes everpath-overlay-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes everpath-dialog-in {
+  from { opacity: 0; transform: translate(-50%, -48%) scale(0.98); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+@keyframes everpath-dialog-out {
+  from { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  to { opacity: 0; transform: translate(-50%, -48%) scale(0.98); }
+}
+
+@keyframes everpath-drawer-in {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+@keyframes everpath-drawer-out {
+  from { transform: translateY(0); }
+  to { transform: translateY(100%); }
+}
+
+@media (min-width: 640px) {
+  @keyframes everpath-drawer-in {
+    from { transform: translateX(100%); }
+    to { transform: translateX(0); }
+  }
+
+  @keyframes everpath-drawer-out {
+    from { transform: translateX(0); }
+    to { transform: translateX(100%); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
