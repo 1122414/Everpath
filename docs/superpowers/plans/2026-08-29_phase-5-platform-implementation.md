@@ -160,15 +160,15 @@ Run focused tests and `pnpm verify`; commit `界面：完成万径平台与权�
 - Create: `e2e/platform-companion-privacy.spec.ts`
 - Modify: `docs/superpowers/plans/2026-08-29_phase-5-platform-implementation.md`
 
-- [ ] **Step 1: Run Phase 5 E2E**
+- [x] **Step 1: Run Phase 5 E2E**
 
 Cover creator publication/version, official/community free adoption, user copy independence, candidate-before-record, confirm, duplicate, ignore, revoke, core survival, Marketplace privacy and Companion least privilege.
 
-- [ ] **Step 2: Inspect responsive/accessibility evidence**
+- [x] **Step 2: Inspect responsive/accessibility evidence**
 
 Capture 1440 × 900 and 390 × 844, assert no overflow, visible focus, textual state/source/permission labels and no feed/ranking/checkout.
 
-- [ ] **Step 3: Run full browser regression and commit**
+- [x] **Step 3: Run full browser regression and commit**
 
 Run `pnpm test:e2e`, inspect screenshots and commit `测试：完成 Phase 5 平台浏览器与隐私验收`.
 
