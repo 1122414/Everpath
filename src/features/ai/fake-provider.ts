@@ -13,8 +13,11 @@ import {
   type WorldlineLiteInput,
 } from "./schemas";
 import {
+  nextActionsInputSchema,
+  nextActionsResultSchemaFor,
   routePlanDraftSchema,
   routePlanInputSchema,
+  type NextActionsInput,
   type RoutePlanInput,
 } from "@/features/companion/schemas";
 
@@ -206,6 +209,57 @@ export class FakeAiProvider implements AiProvider {
     });
 
     return parseAiOutput(routePlanDraftSchema, raw);
+  }
+
+  async generateNextActions(input: NextActionsInput, signal?: AbortSignal) {
+    this.assertRequestCanRun(signal);
+    const validInput = nextActionsInputSchema.parse(input);
+    const density = validInput.availableMinutes >= 90
+      ? 3
+      : validInput.availableMinutes >= 45
+        ? 2
+        : 1;
+    const minutesPerAction = Math.max(
+      5,
+      Math.min(20, Math.floor(validInput.availableMinutes / density)),
+    );
+    const stageTitle = validInput.path.currentStage.title;
+    const candidates = [
+      {
+        title: `完成一次「${stageTitle}」聚焦练习`,
+        why: "先用一个边界清楚的动作，为当前阶段建立真实反馈。",
+        minutes: minutesPerAction,
+        evidencePrompt: `记录这次「${stageTitle}」练习做了什么、在哪里中断或变顺。`,
+      },
+      {
+        title: "回看结果并标记一个调整点",
+        why: "把刚得到的反馈转成下一次能直接使用的调整。",
+        minutes: minutesPerAction,
+        evidencePrompt: "写下一个要保留的做法，以及下一次只调整的一个位置。",
+      },
+      {
+        title: "在稍有变化的场景中再做一轮",
+        why: "用一次小变化检查当前能力是否可以迁移。",
+        minutes: minutesPerAction,
+        evidencePrompt: "记录变化后的结果，并对比上一轮最明显的差异。",
+      },
+    ];
+    const hasTrace = validInput.recentTraces.length > 0;
+    const raw = this.selectRaw({
+      contextNote: hasTrace
+        ? `结合当前阶段「${stageTitle}」和最近一次真实足迹。`
+        : `结合当前阶段「${stageTitle}」；尚无近期足迹，因此先建立一条可观察反馈。`,
+      usedTraceIndexes: hasTrace ? [0] : [],
+      actions: candidates.slice(0, density),
+    });
+
+    return parseAiOutput(
+      nextActionsResultSchemaFor({
+        availableMinutes: validInput.availableMinutes,
+        traceCount: validInput.recentTraces.length,
+      }),
+      raw,
+    );
   }
 
   private assertRequestCanRun(signal?: AbortSignal) {

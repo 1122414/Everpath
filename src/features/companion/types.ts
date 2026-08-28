@@ -56,3 +56,16 @@ export type RoutePlanDraft = {
   contextSummary: string;
   uncertainties: string[];
 };
+
+export type NextAction = {
+  title: string;
+  why: string;
+  minutes: number;
+  evidencePrompt: string;
+};
+
+export type NextActionsResult = {
+  contextNote: string;
+  usedTraceIndexes: number[];
+  actions: NextAction[];
+};

@@ -4,6 +4,7 @@ import { FakeAiProvider } from "./fake-provider";
 import { createAiProvider } from "./index";
 import { AiProviderOutputError, AiProviderTimeoutError } from "./provider";
 import type { RoutePlanInput } from "@/features/companion/schemas";
+import type { NextActionsInput } from "@/features/companion/schemas";
 
 const pathInput = {
   goal: "建立稳定的前端工程实践能力",
@@ -43,6 +44,27 @@ function routeInput(
     recentTraces: [
       { content: "完成了一次真实练习", happenedAt: "2026-08-28T08:00:00Z" },
     ],
+  };
+}
+
+function actionsInput(availableMinutes: number, withTrace = true): NextActionsInput {
+  return {
+    path: {
+      id: "91000000-0000-4000-8000-000000000001",
+      title: "吉他之径",
+      type: "skill",
+      goal: "完整演奏三首歌",
+      currentStage: {
+        id: "92000000-0000-4000-8000-000000000001",
+        title: "稳定节拍",
+        learningContent: "用节拍器建立稳定节奏",
+        evidenceGuidance: "保存一次可回听录音",
+      },
+    },
+    availableMinutes,
+    recentTraces: withTrace
+      ? [{ content: "上次练习在第八小节中断", happenedAt: "2026-08-28T08:00:00Z" }]
+      : [],
   };
 }
 
@@ -123,6 +145,31 @@ describe("FakeAiProvider", () => {
     await expect(
       provider.generateRoutePlan(routeInput("吉他之径", "完整演奏三首歌")),
     ).rejects.toBeInstanceOf(AiProviderOutputError);
+  });
+
+  test("15、45、90 分钟分别产生一、二、三条且不超时长的行动", async () => {
+    const provider = new FakeAiProvider();
+    const [short, medium, long] = await Promise.all([
+      provider.generateNextActions(actionsInput(15)),
+      provider.generateNextActions(actionsInput(45)),
+      provider.generateNextActions(actionsInput(90)),
+    ]);
+
+    expect(short.actions).toHaveLength(1);
+    expect(medium.actions).toHaveLength(2);
+    expect(long.actions).toHaveLength(3);
+    for (const [result, minutes] of [[short, 15], [medium, 45], [long, 90]] as const) {
+      expect(result.actions.reduce((sum, action) => sum + action.minutes, 0)).toBeLessThanOrEqual(minutes);
+    }
+    expect(medium.usedTraceIndexes).toEqual([0]);
+  });
+
+  test("没有近期足迹时明确说明未引用证据", async () => {
+    const provider = new FakeAiProvider();
+    const result = await provider.generateNextActions(actionsInput(15, false));
+
+    expect(result.usedTraceIndexes).toEqual([]);
+    expect(result.contextNote).toContain("尚无近期足迹");
   });
 });
 

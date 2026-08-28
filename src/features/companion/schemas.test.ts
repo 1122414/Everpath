@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { routePlanDraftSchema, routePlanInputSchema } from "./schemas";
+import {
+  nextActionsInputSchema,
+  nextActionsResultSchemaFor,
+  routePlanDraftSchema,
+  routePlanInputSchema,
+} from "./schemas";
 
 const validInput = {
   path: {
@@ -109,6 +114,80 @@ describe("routePlanDraftSchema", () => {
       routePlanDraftSchema.safeParse({
         ...validDraft,
         exactCompletionDate: "2026-10-01",
+      }).success,
+    ).toBe(false);
+  });
+});
+
+const nextActionsInput = {
+  path: {
+    id: validInput.path.id,
+    title: validInput.path.title,
+    type: validInput.path.type,
+    goal: validInput.path.goal,
+    currentStage: {
+      id: "92000000-0000-4000-8000-000000000001",
+      ...validInput.path.currentStage,
+    },
+  },
+  availableMinutes: 45,
+  recentTraces: validInput.recentTraces,
+};
+
+const nextActionsResult = {
+  contextNote: "结合当前节拍阶段和最近一次练习记录。",
+  usedTraceIndexes: [0],
+  actions: [
+    {
+      title: "完成一轮慢速节拍练习",
+      why: "为当前阶段建立可回听的节奏反馈。",
+      minutes: 20,
+      evidencePrompt: "记录最容易中断的小节和一次稳定片段。",
+    },
+    {
+      title: "回听并标记一个调整点",
+      why: "把这次反馈转成下一次可执行动作。",
+      minutes: 15,
+      evidencePrompt: "写下一个要保留的做法和一个要调整的位置。",
+    },
+  ],
+};
+
+describe("nextActions schemas", () => {
+  it("接受 5–240 分钟的当前阶段上下文和最多六条近期足迹", () => {
+    expect(nextActionsInputSchema.parse(nextActionsInput).availableMinutes).toBe(45);
+    expect(nextActionsInputSchema.safeParse({ ...nextActionsInput, availableMinutes: 4 }).success).toBe(false);
+    expect(nextActionsInputSchema.safeParse({ ...nextActionsInput, availableMinutes: 241 }).success).toBe(false);
+  });
+
+  it("只接受一到三条、每条至少五分钟且总时长不超预算的行动", () => {
+    const schema = nextActionsResultSchemaFor({ availableMinutes: 45, traceCount: 1 });
+    expect(schema.parse(nextActionsResult)).toEqual(nextActionsResult);
+    expect(schema.safeParse({ ...nextActionsResult, actions: [] }).success).toBe(false);
+    expect(
+      schema.safeParse({
+        ...nextActionsResult,
+        actions: [{ ...nextActionsResult.actions[0], minutes: 4 }],
+      }).success,
+    ).toBe(false);
+    expect(
+      schema.safeParse({
+        ...nextActionsResult,
+        actions: [
+          nextActionsResult.actions[0],
+          { ...nextActionsResult.actions[1], minutes: 30 },
+        ],
+      }).success,
+    ).toBe(false);
+  });
+
+  it("拒绝不存在的足迹索引和任何完成状态字段", () => {
+    const schema = nextActionsResultSchemaFor({ availableMinutes: 45, traceCount: 1 });
+    expect(schema.safeParse({ ...nextActionsResult, usedTraceIndexes: [1] }).success).toBe(false);
+    expect(
+      schema.safeParse({
+        ...nextActionsResult,
+        actions: [{ ...nextActionsResult.actions[0], completed: true }],
       }).success,
     ).toBe(false);
   });

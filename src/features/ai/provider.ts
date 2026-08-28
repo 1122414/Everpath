@@ -7,6 +7,8 @@ import type {
   WorldlineLiteResult,
 } from "./schemas";
 import type {
+  NextActionsInput,
+  NextActionsResult,
   RoutePlanDraft,
   RoutePlanInput,
 } from "@/features/companion/schemas";
@@ -17,6 +19,10 @@ export interface AiProvider {
     input: RoutePlanInput,
     signal?: AbortSignal,
   ): Promise<RoutePlanDraft>;
+  generateNextActions(
+    input: NextActionsInput,
+    signal?: AbortSignal,
+  ): Promise<NextActionsResult>;
   generateWorldlineLite(
     input: WorldlineLiteInput,
     signal?: AbortSignal,

@@ -8,8 +8,14 @@ import { Textarea } from "@/components/ui/textarea";
 
 import { createTrace, type TraceActionResult } from "./actions";
 
-export function TraceForm({ pathId }: { pathId: string }) {
-  const [content, setContent] = useState("");
+export function TraceForm({
+  pathId,
+  initialContent = "",
+}: {
+  pathId: string;
+  initialContent?: string;
+}) {
+  const [content, setContent] = useState(initialContent);
   const [happenedAt, setHappenedAt] = useState(() => new Date().toISOString().slice(0, 10));
   const [result, setResult] = useState<TraceActionResult | null>(null);
   const [isPending, startTransition] = useTransition();

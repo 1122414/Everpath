@@ -30,7 +30,7 @@ const routePlanCurrentStageSchema = z
 const routePlanTraceSchema = z
   .object({
     content: z.string().trim().min(1).max(500),
-    happenedAt: z.string().datetime(),
+    happenedAt: z.string().datetime({ offset: true }),
   })
   .strict();
 
@@ -108,7 +108,88 @@ export const routePlanConfirmationSchema = z
   })
   .strict();
 
+const nextActionsCurrentStageSchema = routePlanCurrentStageSchema.extend({
+  id: z.string().uuid(),
+});
+
+export const nextActionsInputSchema = z
+  .object({
+    path: z
+      .object({
+        id: z.string().uuid(),
+        title: z.string().trim().min(1).max(120),
+        type: pathTypeSchema,
+        goal: z.string().trim().min(1).max(800),
+        currentStage: nextActionsCurrentStageSchema,
+      })
+      .strict(),
+    availableMinutes: z.number().int().min(5).max(240),
+    recentTraces: z.array(routePlanTraceSchema).max(6),
+  })
+  .strict();
+
+export const nextActionsRequestSchema = z
+  .object({
+    pathId: z.string().uuid(),
+    availableMinutes: z.number().int().min(5).max(240),
+  })
+  .strict();
+
+export const nextActionSchema = z
+  .object({
+    title: z.string().trim().min(1).max(200),
+    why: z.string().trim().min(1).max(500),
+    minutes: z.number().int().min(5).max(240),
+    evidencePrompt: z.string().trim().min(1).max(500),
+  })
+  .strict();
+
+export const nextActionsResultSchema = z
+  .object({
+    contextNote: z.string().trim().min(1).max(600),
+    usedTraceIndexes: z
+      .array(z.number().int().min(0).max(5))
+      .max(6)
+      .refine((indexes) => new Set(indexes).size === indexes.length, {
+        message: "足迹引用不能重复",
+      }),
+    actions: z.array(nextActionSchema).min(1).max(3),
+  })
+  .strict();
+
+export function nextActionsResultSchemaFor({
+  availableMinutes,
+  traceCount,
+}: {
+  availableMinutes: number;
+  traceCount: number;
+}) {
+  return nextActionsResultSchema.superRefine((result, context) => {
+    const totalMinutes = result.actions.reduce((sum, action) => sum + action.minutes, 0);
+    if (totalMinutes > availableMinutes) {
+      context.addIssue({
+        code: "custom",
+        path: ["actions"],
+        message: "行动总时长不能超过可用时间",
+      });
+    }
+    result.usedTraceIndexes.forEach((index, position) => {
+      if (index >= traceCount) {
+        context.addIssue({
+          code: "custom",
+          path: ["usedTraceIndexes", position],
+          message: "足迹引用超出输入范围",
+        });
+      }
+    });
+  });
+}
+
 export type RoutePlanRequest = z.infer<typeof routePlanRequestSchema>;
 export type RoutePlanInput = z.infer<typeof routePlanInputSchema>;
 export type RoutePlanDraft = z.infer<typeof routePlanDraftSchema>;
 export type RoutePlanConfirmation = z.infer<typeof routePlanConfirmationSchema>;
+export type NextActionsRequest = z.infer<typeof nextActionsRequestSchema>;
+export type NextActionsInput = z.infer<typeof nextActionsInputSchema>;
+export type NextAction = z.infer<typeof nextActionSchema>;
+export type NextActionsResult = z.infer<typeof nextActionsResultSchema>;
