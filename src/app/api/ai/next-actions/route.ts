@@ -68,7 +68,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const recentTraces = ownedContext.recentTraces.slice(0, 6);
+  const recentTraces = ownedContext.recentTraces.slice(0, 5);
   const providerInput = nextActionsInputSchema.parse({
     path: ownedContext.path,
     availableMinutes: parsed.data.availableMinutes,

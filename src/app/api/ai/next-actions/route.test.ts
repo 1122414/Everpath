@@ -93,7 +93,7 @@ describe("POST /api/ai/next-actions", () => {
     expect(createAiProvider).not.toHaveBeenCalled();
   });
 
-  it("只向 Provider 发送当前阶段和最多六条足迹，验证后映射真实证据 ID 并持久化", async () => {
+  it("只向 Provider 发送当前阶段和最多五条足迹，验证后映射真实证据 ID 并持久化", async () => {
     const generateNextActions = vi.fn().mockResolvedValue(result);
     vi.mocked(createAiProvider).mockReturnValue({
       status: "ready",
@@ -108,7 +108,7 @@ describe("POST /api/ai/next-actions", () => {
       {
         path: context.path,
         availableMinutes: 45,
-        recentTraces: context.recentTraces.slice(0, 6).map(({ content, happenedAt }) => ({
+        recentTraces: context.recentTraces.slice(0, 5).map(({ content, happenedAt }) => ({
           content,
           happenedAt,
         })),

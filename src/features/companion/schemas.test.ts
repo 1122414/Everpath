@@ -154,10 +154,16 @@ const nextActionsResult = {
 };
 
 describe("nextActions schemas", () => {
-  it("接受 5–240 分钟的当前阶段上下文和最多六条近期足迹", () => {
+  it("接受 5–240 分钟的当前阶段上下文和最多五条近期足迹", () => {
     expect(nextActionsInputSchema.parse(nextActionsInput).availableMinutes).toBe(45);
     expect(nextActionsInputSchema.safeParse({ ...nextActionsInput, availableMinutes: 4 }).success).toBe(false);
     expect(nextActionsInputSchema.safeParse({ ...nextActionsInput, availableMinutes: 241 }).success).toBe(false);
+    expect(
+      nextActionsInputSchema.safeParse({
+        ...nextActionsInput,
+        recentTraces: Array.from({ length: 6 }, () => nextActionsInput.recentTraces[0]),
+      }).success,
+    ).toBe(false);
   });
 
   it("只接受一到三条、每条至少五分钟且总时长不超预算的行动", () => {

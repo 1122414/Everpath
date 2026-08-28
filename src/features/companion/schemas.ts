@@ -125,7 +125,7 @@ export const nextActionsInputSchema = z
       })
       .strict(),
     availableMinutes: z.number().int().min(5).max(240),
-    recentTraces: z.array(routePlanTraceSchema).max(6),
+    recentTraces: z.array(routePlanTraceSchema).max(5),
   })
   .strict();
 
@@ -149,8 +149,8 @@ export const nextActionsResultSchema = z
   .object({
     contextNote: z.string().trim().min(1).max(600),
     usedTraceIndexes: z
-      .array(z.number().int().min(0).max(5))
-      .max(6)
+      .array(z.number().int().min(0).max(4))
+      .max(5)
       .refine((indexes) => new Set(indexes).size === indexes.length, {
         message: "足迹引用不能重复",
       }),
