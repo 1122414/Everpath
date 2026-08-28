@@ -230,19 +230,19 @@ Inspect both screenshots, run diff check and commit `测试：完成 Phase 4 世
 **Interfaces:**
 - Produces: fresh gate record, exit-criteria mapping, privacy review and a verified remote `codex/phase-4` branch.
 
-- [ ] **Step 1: Audit scope, security and isolation**
+- [x] **Step 1: Audit scope, security and isolation**
 
 Map every Phase 4 criterion to code/evidence. Scan forbidden scope, secrets, placeholders, direct private writes and any Worldline reference from Home/Life/Profile aggregation.
 
-- [ ] **Step 2: Run all fresh gates**
+- [x] **Step 2: Run all fresh gates**
 
 Run `pnpm verify`, database reset 001–017 with all pgTAP files, `pnpm test:e2e`, the deterministic engine suite, `bash scripts/check-secrets.sh` and `git diff --check`.
 
-- [ ] **Step 3: Write release record and commit**
+- [x] **Step 3: Write release record and commit**
 
 Record exact versions/counts, both visual checks, Real/World isolation, deterministic-provider boundary and unverified hosted risks; commit `验证：完成 Phase 4 发布验收`.
 
-- [ ] **Step 4: Push and verify remote**
+- [x] **Step 4: Push and verify remote**
 
 Push `codex/phase-4`, compare `git rev-parse HEAD` with `git ls-remote origin refs/heads/codex/phase-4`, and do not mark remote complete until identical.
 
