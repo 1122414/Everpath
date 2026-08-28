@@ -47,3 +47,21 @@ export type Path = {
   createdAt: string;
   updatedAt: string;
 };
+
+export type TraceRecord = {
+  id: string;
+  content: string;
+  happenedAt: string;
+  createdAt: string;
+};
+
+export type ProgressionEvent = {
+  id: string;
+  pathId: string;
+  fromStageId: string;
+  targetStageId: string;
+  reason: string;
+  happenedAt: string;
+  createdAt: string;
+  traceIds: string[];
+};

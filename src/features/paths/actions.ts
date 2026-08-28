@@ -6,7 +6,12 @@ import { redirect } from "next/navigation";
 import { createServerClient } from "@/lib/supabase/server";
 
 import { normalizeStages } from "./domain";
-import { pathCreateSchema, pathStatusUpdateSchema } from "./schema";
+import {
+  pathCreateSchema,
+  pathStatusUpdateSchema,
+  progressionCreateSchema,
+  traceCreateSchema,
+} from "./schema";
 import type { PathType } from "./types";
 
 export type PathFormValues = {
@@ -103,4 +108,114 @@ export async function updatePathStatus(formData: FormData) {
     .eq("id", parsed.data.pathId);
 
   if (!error) revalidatePath("/paths");
+}
+
+export type TraceActionResult =
+  | { ok: true }
+  | {
+      ok: false;
+      formError?: string;
+      fieldErrors: Record<string, string[]>;
+      values: { content: string; happenedAt: string };
+    };
+
+export async function createTrace(formData: FormData): Promise<TraceActionResult> {
+  const values = {
+    pathId: stringValue(formData, "pathId"),
+    content: stringValue(formData, "content"),
+    happenedAt: stringValue(formData, "happenedAt"),
+  };
+  const parsed = traceCreateSchema.safeParse(values);
+
+  if (!parsed.success) {
+    const flattened = parsed.error.flatten();
+    return {
+      ok: false,
+      formError: flattened.formErrors[0],
+      fieldErrors: flattened.fieldErrors as Record<string, string[]>,
+      values: { content: values.content, happenedAt: values.happenedAt },
+    };
+  }
+
+  const supabase = await createServerClient();
+  const { error } = await supabase.rpc("create_trace", {
+    p_content: parsed.data.content,
+    p_happened_at: parsed.data.happenedAt,
+    p_path_ids: [parsed.data.pathId],
+  });
+
+  if (error) {
+    return {
+      ok: false,
+      formError: "保存足迹失败，请稍后重试。",
+      fieldErrors: {},
+      values: { content: values.content, happenedAt: values.happenedAt },
+    };
+  }
+
+  revalidatePath(`/paths/${parsed.data.pathId}`);
+  revalidatePath("/now");
+  return { ok: true };
+}
+
+export type ProgressionActionResult =
+  | { ok: true }
+  | {
+      ok: false;
+      formError?: string;
+      fieldErrors: Record<string, string[]>;
+      values: { reason: string; happenedAt: string; traceIds: string[] };
+    };
+
+export async function progressPath(formData: FormData): Promise<ProgressionActionResult> {
+  const values = {
+    pathId: stringValue(formData, "pathId"),
+    targetStageId: stringValue(formData, "targetStageId"),
+    reason: stringValue(formData, "reason"),
+    happenedAt: stringValue(formData, "happenedAt"),
+    traceIds: stringValues(formData, "traceIds"),
+  };
+  const parsed = progressionCreateSchema.safeParse(values);
+
+  if (!parsed.success) {
+    const flattened = parsed.error.flatten();
+    return {
+      ok: false,
+      formError: flattened.formErrors[0],
+      fieldErrors: flattened.fieldErrors as Record<string, string[]>,
+      values: {
+        reason: values.reason,
+        happenedAt: values.happenedAt,
+        traceIds: values.traceIds,
+      },
+    };
+  }
+
+  const supabase = await createServerClient();
+  const { error } = await supabase.rpc("progress_path", {
+    p_path_id: parsed.data.pathId,
+    p_target_stage_id: parsed.data.targetStageId,
+    p_reason: parsed.data.reason,
+    p_happened_at: parsed.data.happenedAt,
+    p_trace_ids: parsed.data.traceIds,
+  });
+
+  if (error) {
+    return {
+      ok: false,
+      formError: "进境失败，当前阶段可能已经变化，请刷新后重试。",
+      fieldErrors: {},
+      values: {
+        reason: values.reason,
+        happenedAt: values.happenedAt,
+        traceIds: values.traceIds,
+      },
+    };
+  }
+
+  revalidatePath(`/paths/${parsed.data.pathId}`);
+  revalidatePath("/paths");
+  revalidatePath("/now");
+  revalidatePath("/life");
+  return { ok: true };
 }

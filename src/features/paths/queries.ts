@@ -1,6 +1,13 @@
 import { createServerClient } from "@/lib/supabase/server";
 
-import type { Path, PathStage, PathStatus, PathType } from "./types";
+import type {
+  Path,
+  PathStage,
+  PathStatus,
+  PathType,
+  ProgressionEvent,
+  TraceRecord,
+} from "./types";
 
 type PathRow = {
   id: string;
@@ -70,4 +77,57 @@ export async function getPathForCurrentUser(pathId: string): Promise<Path | null
 
   if (error) throw new Error("无法读取 Path");
   return data ? mapPath(data as unknown as PathRow) : null;
+}
+
+export async function getPathDetailForCurrentUser(pathId: string): Promise<{
+  path: Path;
+  traces: TraceRecord[];
+  progressionEvents: ProgressionEvent[];
+} | null> {
+  const path = await getPathForCurrentUser(pathId);
+  if (!path) return null;
+
+  const supabase = await createServerClient();
+  const [traceResult, progressionResult] = await Promise.all([
+    supabase
+      .from("records")
+      .select(
+        "id,content,happened_at,created_at,record_path_relations!inner(path_id)",
+      )
+      .eq("type", "trace")
+      .eq("record_path_relations.path_id", pathId)
+      .order("happened_at", { ascending: false }),
+    supabase
+      .from("progression_events")
+      .select(
+        "id,path_id,from_stage_id,target_stage_id,reason,happened_at,created_at,progression_event_traces(record_id)",
+      )
+      .eq("path_id", pathId)
+      .order("happened_at", { ascending: false }),
+  ]);
+
+  if (traceResult.error || progressionResult.error) {
+    throw new Error("无法读取 Path 历史");
+  }
+
+  const traces: TraceRecord[] = (traceResult.data ?? []).map((row) => ({
+    id: row.id,
+    content: row.content,
+    happenedAt: row.happened_at,
+    createdAt: row.created_at,
+  }));
+  const progressionEvents: ProgressionEvent[] = (progressionResult.data ?? []).map(
+    (row) => ({
+      id: row.id,
+      pathId: row.path_id,
+      fromStageId: row.from_stage_id,
+      targetStageId: row.target_stage_id,
+      reason: row.reason,
+      happenedAt: row.happened_at,
+      createdAt: row.created_at,
+      traceIds: row.progression_event_traces.map((relation) => relation.record_id),
+    }),
+  );
+
+  return { path, traces, progressionEvents };
 }
