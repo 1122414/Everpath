@@ -37,15 +37,15 @@ Run `pnpm typecheck`, `git diff --check` and confirm `.env.local` plus dependenc
 - Produces strict Library publication, adoption, external activity, proposal decision and grant schemas.
 - Produces `createAdaptationDraft(version, focus)`, `normalizeExternalActivity(input)` and `buildCompanionContext(grant, paths, records)`.
 
-- [ ] **Step 1: Write failing contract tests**
+- [x] **Step 1: Write failing contract tests**
 
 Cover source/version attribution, three-to-eight ordered stages, applicable/unsuitable conditions, HTTPS-only sources, injection/markup rejection, bounded text, duplicate normalization, Path/data-type intersections and no ungranted Profile fields.
 
-- [ ] **Step 2: Implement minimum pure contracts**
+- [x] **Step 2: Implement minimum pure contracts**
 
 Use Zod strict objects and pure deterministic transforms. Do not add a generic plugin runtime or dynamic code execution.
 
-- [ ] **Step 3: Verify and commit**
+- [x] **Step 3: Verify and commit**
 
 Run the focused tests, typecheck, lint and diff check; commit `功能：建立平台内容与最小权限契约`.
 

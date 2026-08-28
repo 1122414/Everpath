@@ -70,7 +70,7 @@ An adoption does not reveal the user to the creator. `library_path_derivations` 
 
 `extension_definitions` is a read-only catalog. The pilot definition is `github-activity-manual` and declares:
 
-- possible record types: `trace`, `breakthrough`, `reflection`;
+- possible record types: `trace`, `milestone`, `belief`;
 - manual trigger only;
 - normalized source URL and occurred-at timestamp;
 - no credential handling and no automatic polling/webhook.
