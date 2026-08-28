@@ -9,6 +9,7 @@ import {
   beliefSuggestionDecisionFormSchema,
   createBeliefTopicFormSchema,
 } from "./belief-schema";
+import { lifeRelationReviewFormSchema } from "./relation-schema";
 import { profileFactFormSchema, profileReviewFormSchema } from "./schemas";
 
 export type ProfileActionResult = { ok: true } | { ok: false; message: string };
@@ -153,6 +154,28 @@ export async function decideBeliefTopicSuggestion(
   if (error) {
     return { ok: false, message: "信念主题决定暂时无法保存，请稍后重试。" };
   }
+  revalidatePath("/now");
+  return { ok: true };
+}
+
+export async function reviewLifeRelation(formData: FormData): Promise<ProfileActionResult> {
+  const parsed = lifeRelationReviewFormSchema.safeParse({
+    relationId: stringValue(formData, "relationId"),
+    decision: stringValue(formData, "decision"),
+    correctedRelationType: stringValue(formData, "correctedRelationType"),
+    correctedStatement: stringValue(formData, "correctedStatement"),
+    expectedUpdatedAt: stringValue(formData, "expectedUpdatedAt"),
+  });
+  if (!parsed.success) return { ok: false, message: "请补全人生关系审阅内容。" };
+  const supabase = await createServerClient();
+  const { error } = await supabase.rpc("review_life_relation", {
+    p_relation_id: parsed.data.relationId,
+    p_decision: parsed.data.decision,
+    p_corrected_relation_type: parsed.data.decision === "correct" ? parsed.data.correctedRelationType : null,
+    p_corrected_statement: parsed.data.decision === "correct" ? parsed.data.correctedStatement : null,
+    p_expected_updated_at: parsed.data.expectedUpdatedAt,
+  });
+  if (error) return { ok: false, message: "关系已经变化或暂时无法保存，请刷新后重试。" };
   revalidatePath("/now");
   return { ok: true };
 }

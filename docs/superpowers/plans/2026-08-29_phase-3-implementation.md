@@ -307,27 +307,27 @@ git commit -m "功能：完成信念版本历史"
 - AI: `generateLifeRelationCandidates` returns at most five proposed relations with actual node/evidence indexes.
 - UI: text-first list with provenance, confirm, reject and correct.
 
-- [ ] **Step 1: Write relation DB RED tests**
+- [x] **Step 1: Write relation DB RED tests**
 
 Cover all six node types, five relation types, proposed/confirmed/rejected/corrected states, source requirement, endpoint and evidence ownership, anon/user B denial, reject preserving nodes, correction creating a replacement relation, append-only review, stale decision and account cascade.
 
-- [ ] **Step 2: Implement migration and DB GREEN**
+- [x] **Step 2: Implement migration and DB GREEN**
 
 Use ownership-validation triggers for polymorphic node IDs. Reject self-relations and duplicate active edges. AI writes only `proposed`; user-created explicit relations can begin `confirmed`.
 
-- [ ] **Step 3: Write provider/API RED tests**
+- [x] **Step 3: Write provider/API RED tests**
 
 Assert bounded owned context, valid endpoint/evidence indexes, no unsupported relation type, no sourceless proposal, non-causal language for unconfirmed relations, auth/error mappings and no partial persistence.
 
-- [ ] **Step 4: Implement provider, route and review actions**
+- [x] **Step 4: Implement provider, route and review actions**
 
 Fake Provider emits deterministic record → belief and belief → Path proposals. Real OpenAI relation generation remains disabled without separate explicit authorization. Map indexes only after validation and preserve “可能影响 / 支持 / 挑战” wording without diagnosis or proven causality.
 
-- [ ] **Step 5: Write and implement accessible text UI**
+- [x] **Step 5: Write and implement accessible text UI**
 
 Test readable endpoint labels, date, type, status, evidence links and keyboard-operable decisions. Do not add a graph canvas. Correction preserves the old relation in history.
 
-- [ ] **Step 6: Verify and commit**
+- [x] **Step 6: Verify and commit**
 
 Run affected Vitest, ESLint, typecheck and all pgTAP tests. Commit:
 

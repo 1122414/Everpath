@@ -30,6 +30,10 @@ import {
   type ProfileCandidateInput,
   type ProfileCandidatesResult,
 } from "@/features/digital-self/schemas";
+import type {
+  LifeRelationCandidates,
+  LifeRelationContext,
+} from "@/features/digital-self/relation-schema";
 
 interface OpenAiProviderOptions {
   apiKey: string;
@@ -174,6 +178,15 @@ export class OpenAiProvider implements AiProvider {
     input: ProfileCandidateInput,
     signal?: AbortSignal,
   ): Promise<ProfileCandidatesResult> {
+    void input;
+    void signal;
+    throw new AiProviderSensitiveContextError();
+  }
+
+  async generateLifeRelationCandidates(
+    input: LifeRelationContext,
+    signal?: AbortSignal,
+  ): Promise<LifeRelationCandidates> {
     void input;
     void signal;
     throw new AiProviderSensitiveContextError();

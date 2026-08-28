@@ -132,6 +132,40 @@ export type BeliefRecordOption = {
   happenedAt: string;
 };
 
+export const LIFE_RELATION_NODE_TYPES = [
+  "record",
+  "profile_item",
+  "belief_version",
+  "path",
+  "path_stage",
+  "progression_event",
+] as const;
+export const LIFE_RELATION_TYPES = [
+  "preceded",
+  "influenced",
+  "supported",
+  "challenged",
+  "revised",
+] as const;
+export type LifeRelationNodeType = (typeof LIFE_RELATION_NODE_TYPES)[number];
+export type LifeRelationType = (typeof LIFE_RELATION_TYPES)[number];
+export type LifeRelationNode = {
+  type: LifeRelationNodeType;
+  id: string;
+  label: string;
+  happenedAt: string;
+};
+export type LifeRelation = {
+  id: string;
+  from: LifeRelationNode;
+  to: LifeRelationNode;
+  relationType: LifeRelationType;
+  statement: string;
+  status: "proposed" | "confirmed" | "rejected" | "corrected";
+  updatedAt: string;
+  evidence: LifeRelationNode[];
+};
+
 export const PROFILE_CATEGORY_LABELS: Record<ProfileCategory, string> = {
   life_stage: "人生阶段",
   skill: "技能与能力",

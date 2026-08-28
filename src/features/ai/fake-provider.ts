@@ -25,11 +25,47 @@ import {
   profileCandidatesResultSchemaFor,
   type ProfileCandidateInput,
 } from "@/features/digital-self/schemas";
+import {
+  lifeRelationCandidatesSchemaFor,
+  lifeRelationContextSchema,
+  type LifeRelationContext,
+} from "@/features/digital-self/relation-schema";
 
 type FakeMode = "success" | "timeout" | "invalid" | "empty";
 
 export class FakeAiProvider implements AiProvider {
   constructor(private readonly options: { mode?: FakeMode } = {}) {}
+
+  async generateLifeRelationCandidates(input: LifeRelationContext, signal?: AbortSignal) {
+    this.assertRequestCanRun(signal);
+    const validInput = lifeRelationContextSchema.parse(input);
+    const recordIndex = validInput.nodes.findIndex((node) => node.type === "record");
+    const beliefIndex = validInput.nodes.findIndex((node) => node.type === "belief_version");
+    const pathIndex = validInput.nodes.findIndex((node) => node.type === "path");
+    const candidates = [];
+    if (recordIndex >= 0 && beliefIndex >= 0) {
+      candidates.push({
+        fromNodeIndex: recordIndex,
+        toNodeIndex: beliefIndex,
+        relationType: "supported" as const,
+        statement: `${validInput.nodes[recordIndex].label}支持了${validInput.nodes[beliefIndex].label}`,
+        evidenceNodeIndexes: [recordIndex],
+      });
+    }
+    if (beliefIndex >= 0 && pathIndex >= 0) {
+      candidates.push({
+        fromNodeIndex: beliefIndex,
+        toNodeIndex: pathIndex,
+        relationType: "influenced" as const,
+        statement: `${validInput.nodes[beliefIndex].label}可能影响${validInput.nodes[pathIndex].label}`,
+        evidenceNodeIndexes: [beliefIndex],
+      });
+    }
+    return parseAiOutput(
+      lifeRelationCandidatesSchemaFor({ nodeCount: validInput.nodes.length }),
+      this.selectRaw({ candidates }),
+    );
+  }
 
   async generatePathDraft(input: PathDraftInput, signal?: AbortSignal) {
     this.assertRequestCanRun(signal);

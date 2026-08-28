@@ -16,6 +16,10 @@ import type {
   ProfileCandidateInput,
   ProfileCandidatesResult,
 } from "@/features/digital-self/schemas";
+import type {
+  LifeRelationCandidates,
+  LifeRelationContext,
+} from "@/features/digital-self/relation-schema";
 
 export interface AiProvider {
   generatePathDraft(input: PathDraftInput, signal?: AbortSignal): Promise<PathDraft>;
@@ -31,6 +35,10 @@ export interface AiProvider {
     input: ProfileCandidateInput,
     signal?: AbortSignal,
   ): Promise<ProfileCandidatesResult>;
+  generateLifeRelationCandidates(
+    input: LifeRelationContext,
+    signal?: AbortSignal,
+  ): Promise<LifeRelationCandidates>;
   generateWorldlineLite(
     input: WorldlineLiteInput,
     signal?: AbortSignal,

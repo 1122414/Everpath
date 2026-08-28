@@ -314,6 +314,26 @@ describe("OpenAiProvider", () => {
     await expect(
       provider.generateProfileCandidates(profileCandidateInput(2)),
     ).rejects.toBeInstanceOf(AiProviderSensitiveContextError);
+    await expect(
+      provider.generateLifeRelationCandidates({
+        nodes: [
+          {
+            type: "record" as const,
+            id: "15300000-0000-4000-8000-000000000001",
+            label: "人生记录",
+            summary: "一条私有人生记录",
+            happenedAt: "2026-08-01T08:00:00Z",
+          },
+          {
+            type: "path" as const,
+            id: "15100000-0000-4000-8000-000000000001",
+            label: "表达之径",
+            summary: "一条私有 Path",
+            happenedAt: "2026-08-02T08:00:00Z",
+          },
+        ],
+      }),
+    ).rejects.toBeInstanceOf(AiProviderSensitiveContextError);
     expect(parseResponse).not.toHaveBeenCalled();
   });
 });
