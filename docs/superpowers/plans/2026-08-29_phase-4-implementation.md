@@ -36,23 +36,23 @@
 **Interfaces:**
 - Produces: `worldRulesSchema`, `customWorldRulesSchema`, `validateWorldRuleConflicts(rules): string[]`, `proposeWorldMappings(snapshot, rules): WorldMapping[]`, `worldlineStateSchema`, `createInitialWorldlineState(input)`.
 
-- [ ] **Step 1: Verify the inherited baseline**
+- [x] **Step 1: Verify the inherited baseline**
 
 Run `pnpm verify`, reset migrations 001–016, execute all 17 pgTAP files and run `pnpm test:e2e`. Record exact counts in the baseline document.
 
-- [ ] **Step 2: Write failing rule and mapping tests**
+- [x] **Step 2: Write failing rule and mapping tests**
 
 Cover strict seven-field rules, the three conflict classes, injection strings, three immutable preset definitions, maximum six source items, strength/limitation classification, uncertainty and no mutation of the source snapshot.
 
-- [ ] **Step 3: Write failing initial-state tests**
+- [x] **Step 3: Write failing initial-state tests**
 
 Use the same confirmed mappings with Magic and Cyber rules. Assert different identity/options, explicit abilities and limitations, rule-dependent institution and no numeric score/progress fields.
 
-- [ ] **Step 4: Implement minimal domain contracts**
+- [x] **Step 4: Implement minimal domain contracts**
 
 Use strict Zod schemas and pure functions. Freeze preset constants; sanitize text by rejection rather than prompt escaping. Keep all array bounds in the Schema.
 
-- [ ] **Step 5: Verify and commit**
+- [x] **Step 5: Verify and commit**
 
 Run `pnpm test src/features/worldline/rules.test.ts src/features/worldline/mapping.test.ts src/features/worldline/state.test.ts`, `pnpm typecheck`, `pnpm lint`, `git diff --check`; commit `功能：建立 Worldline 规则与映射契约`.
 

@@ -66,7 +66,7 @@ Only the snapshot's adopted items are inspected. Current Profile rows, records a
 
 ### 4.2 Mapping proposal
 
-The deterministic mapper selects at most six snapshot items, prioritizing `ability`, `skill`, `correction`, `preference`, `experience` and `belief`. Each proposal contains:
+The deterministic mapper selects at most six snapshot items, prioritizing `skill`, `correction`, `achievement`, `preference`, `experience` and `belief`. Each proposal contains:
 
 ```ts
 type WorldMapping = {
@@ -81,7 +81,7 @@ type WorldMapping = {
 };
 ```
 
-Ability/skill/achievement items become strength proposals. Correction items become limitation proposals. Preference, experience and belief items use neutral, visibly uncertain mappings until confirmed. If the snapshot has no correction, the start form asks the user to confirm a bounded launch limitation; the simulation cannot start without at least one confirmed strength and one confirmed limitation.
+Skill/achievement items become strength proposals. Correction items become limitation proposals. Preference, experience and belief items use neutral, visibly uncertain mappings until confirmed. If the snapshot has no correction, the start form asks the user to confirm a bounded launch limitation; the simulation cannot start without at least one confirmed strength and one confirmed limitation.
 
 Users may confirm, reject or edit `worldAttribute`, `rationale` and kind before launch. Rejected mappings remain in the launch review payload but never affect state. Review changes do not write to Digital Self.
 
