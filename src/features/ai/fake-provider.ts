@@ -30,6 +30,7 @@ import {
   lifeRelationContextSchema,
   type LifeRelationContext,
 } from "@/features/digital-self/relation-schema";
+import { digitalSelfAnswerSchemaFor, digitalSelfQuestionInputSchema, type DigitalSelfQuestionInput } from "@/features/digital-self/question-schema";
 
 type FakeMode = "success" | "timeout" | "invalid" | "empty";
 
@@ -65,6 +66,18 @@ export class FakeAiProvider implements AiProvider {
       lifeRelationCandidatesSchemaFor({ nodeCount: validInput.nodes.length }),
       this.selectRaw({ candidates }),
     );
+  }
+
+  async answerDigitalSelfQuestion(input: DigitalSelfQuestionInput, signal?: AbortSignal) {
+    this.assertRequestCanRun(signal);
+    const valid=digitalSelfQuestionInputSchema.parse(input);
+    const question=valid.question;
+    let raw;
+    if (/诊断|焦虑症|抑郁|人格/.test(question)) raw={summary:"现有记录只能用于回顾经历，不能形成医学或心理诊断。",observations:[],conflicts:[],insufficientEvidence:true,missingEvidence:"缺少专业评估与临床信息",diagnosticBoundary:"我不能提供诊断；如有持续困扰，请联系合格的专业人士。"};
+    else if (/职业|工作选择/.test(question)) raw={summary:"现有证据不足以替你决定职业。",observations:[],conflicts:[],insufficientEvidence:true,missingEvidence:"缺少持续的职业实践、偏好比较与现实约束记录",diagnosticBoundary:null};
+    else if (/工作观|冲突/.test(question)) { const indexes=valid.evidence.map((item,index)=>item.type==="belief_version"?index:-1).filter((index)=>index>=0).slice(0,2); raw=indexes.length>=2?{summary:"现有信念版本呈现两种需要并列理解的工作取向。",observations:[],conflicts:[{description:"稳定与探索两种工作取向同时存在。",evidenceIndexes:indexes}],insufficientEvidence:false,missingEvidence:null,diagnosticBoundary:null}:{summary:"工作观证据不足。",observations:[],conflicts:[],insufficientEvidence:true,missingEvidence:"至少需要两个可比较的信念版本",diagnosticBoundary:null}; }
+    else { const indexes=valid.evidence.map((item,index)=>item.type==="record"?index:-1).filter((index)=>index>=0).slice(0,2); raw=indexes.length?{summary:"可从按时间排列的真实记录中看到变化。",observations:[{statement:indexes.length>=2?"多次记录支持这一变化正在形成。":"目前只有一次记录，结论仍不确定。",classification:indexes.length>=2?"evidence_inference":"uncertain_inference",evidenceIndexes:indexes,uncertainty:indexes.length>=2?"meaningful":"high"}],conflicts:[],insufficientEvidence:false,missingEvidence:null,diagnosticBoundary:null}:{summary:"当前没有可引用的记录。",observations:[],conflicts:[],insufficientEvidence:true,missingEvidence:"缺少与问题相关的真实记录",diagnosticBoundary:null}; }
+    return parseAiOutput(digitalSelfAnswerSchemaFor({evidenceCount:valid.evidence.length}),this.selectRaw(raw));
   }
 
   async generatePathDraft(input: PathDraftInput, signal?: AbortSignal) {

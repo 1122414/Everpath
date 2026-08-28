@@ -10,6 +10,8 @@ import type {
   LifeRelationCandidate,
   LifeRelationContextNode,
 } from "./relation-schema";
+import type { DigitalSelfAnswer, DigitalSelfQuestionEvidence } from "./question-schema";
+import { selectQuestionContext } from "./question-context";
 import type {
   BeliefRecordOption,
   BeliefTopic,
@@ -415,6 +417,35 @@ export async function getLifeRelations(): Promise<LifeRelation[]> {
     updatedAt: row.updated_at,
     evidence: row.evidence,
   }));
+}
+
+export async function getDigitalSelfQuestionContext(userId: string, question: string): Promise<DigitalSelfQuestionEvidence[]> {
+  const supabase=await createServerClient();
+  const [records,profiles,beliefs,relations,snapshots,paths]=await Promise.all([
+    supabase.from("records").select("id,type,content,happened_at").eq("user_id",userId).order("happened_at",{ascending:false}).limit(5),
+    supabase.from("profile_items").select("id,statement,classification,effective_from").eq("user_id",userId).eq("adoption_status","adopted").order("effective_from",{ascending:false}).limit(5),
+    supabase.from("belief_versions").select("id,version_number,content,effective_from").eq("user_id",userId).order("effective_from",{ascending:false}).limit(5),
+    supabase.from("life_relations").select("id,statement,status,created_at").eq("user_id",userId).in("status",["proposed","confirmed"]).order("created_at",{ascending:false}).limit(5),
+    supabase.from("profile_snapshots").select("id,version_number,captured_at").eq("user_id",userId).order("version_number",{ascending:false}).limit(5),
+    supabase.from("paths").select("id,title,goal,updated_at").eq("user_id",userId).order("updated_at",{ascending:false}).limit(5),
+  ]);
+  if([records,profiles,beliefs,relations,snapshots,paths].some((result)=>result.error)) throw new Error("无法读取数字自我问答证据");
+  const sources:DigitalSelfQuestionEvidence[]=[
+    ...(records.data??[]).map((row)=>({type:"record" as const,id:row.id,label:row.content.slice(0,160),summary:`${row.type}：${row.content}`.slice(0,500),happenedAt:row.happened_at,classification:"user_fact" as const})),
+    ...(profiles.data??[]).map((row)=>({type:"profile_item" as const,id:row.id,label:row.statement.slice(0,160),summary:row.statement.slice(0,500),happenedAt:row.effective_from,classification:row.classification as DigitalSelfQuestionEvidence["classification"]})),
+    ...(beliefs.data??[]).map((row)=>({type:"belief_version" as const,id:row.id,label:`信念 v${row.version_number}`,summary:row.content.slice(0,500),happenedAt:row.effective_from,classification:"user_fact" as const})),
+    ...(relations.data??[]).map((row)=>({type:"life_relation" as const,id:row.id,label:"人生关系",summary:row.statement.slice(0,500),happenedAt:row.created_at,classification:row.status==="confirmed"?"user_fact" as const:"uncertain_inference" as const})),
+    ...(snapshots.data??[]).map((row)=>({type:"profile_snapshot" as const,id:row.id,label:`档案版本 ${row.version_number}`,summary:`这是 ${row.captured_at} 保存的只读档案时间点`,happenedAt:row.captured_at,classification:"user_fact" as const})),
+    ...(paths.data??[]).map((row)=>({type:"path" as const,id:row.id,label:row.title.slice(0,160),summary:row.goal.slice(0,500),happenedAt:row.updated_at,classification:"user_fact" as const})),
+  ];
+  return selectQuestionContext(question,sources);
+}
+
+export async function saveDigitalSelfAnswer(input:{question:string;answer:DigitalSelfAnswer;evidence:DigitalSelfQuestionEvidence[]}):Promise<string>{
+  const supabase=await createServerClient();
+  const {data,error}=await supabase.rpc("save_digital_self_answer",{p_question:input.question,p_answer:input.answer,p_sources:input.evidence.map((item)=>({type:item.type,id:item.id}))});
+  if(error||typeof data!=="string")throw new Error("无法保存数字自我回答");
+  return data;
 }
 
 export async function saveProfileCandidates(input: {

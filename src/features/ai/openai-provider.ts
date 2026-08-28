@@ -34,6 +34,7 @@ import type {
   LifeRelationCandidates,
   LifeRelationContext,
 } from "@/features/digital-self/relation-schema";
+import type { DigitalSelfAnswer, DigitalSelfQuestionInput } from "@/features/digital-self/question-schema";
 
 interface OpenAiProviderOptions {
   apiKey: string;
@@ -190,5 +191,9 @@ export class OpenAiProvider implements AiProvider {
     void input;
     void signal;
     throw new AiProviderSensitiveContextError();
+  }
+
+  async answerDigitalSelfQuestion(input: DigitalSelfQuestionInput, signal?: AbortSignal): Promise<DigitalSelfAnswer> {
+    void input; void signal; throw new AiProviderSensitiveContextError();
   }
 }

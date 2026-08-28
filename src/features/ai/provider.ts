@@ -20,6 +20,7 @@ import type {
   LifeRelationCandidates,
   LifeRelationContext,
 } from "@/features/digital-self/relation-schema";
+import type { DigitalSelfAnswer, DigitalSelfQuestionInput } from "@/features/digital-self/question-schema";
 
 export interface AiProvider {
   generatePathDraft(input: PathDraftInput, signal?: AbortSignal): Promise<PathDraft>;
@@ -39,6 +40,7 @@ export interface AiProvider {
     input: LifeRelationContext,
     signal?: AbortSignal,
   ): Promise<LifeRelationCandidates>;
+  answerDigitalSelfQuestion(input: DigitalSelfQuestionInput, signal?: AbortSignal): Promise<DigitalSelfAnswer>;
   generateWorldlineLite(
     input: WorldlineLiteInput,
     signal?: AbortSignal,

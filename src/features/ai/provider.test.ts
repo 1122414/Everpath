@@ -334,6 +334,21 @@ describe("OpenAiProvider", () => {
         ],
       }),
     ).rejects.toBeInstanceOf(AiProviderSensitiveContextError);
+    await expect(
+      provider.answerDigitalSelfQuestion({
+        question: "我是怎么变化的？",
+        evidence: [
+          {
+            type: "record",
+            id: "15300000-0000-4000-8000-000000000001",
+            label: "人生记录",
+            summary: "一条私有人生记录",
+            happenedAt: "2026-08-01T08:00:00Z",
+            classification: "user_fact",
+          },
+        ],
+      }),
+    ).rejects.toBeInstanceOf(AiProviderSensitiveContextError);
     expect(parseResponse).not.toHaveBeenCalled();
   });
 });

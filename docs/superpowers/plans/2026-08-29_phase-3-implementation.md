@@ -363,31 +363,31 @@ git commit -m "功能：完成人生关系 1.0"
 - Context: at most five per source type and sixteen total, fixed fields only.
 - AI: `answerDigitalSelfQuestion(input, signal)` returning cited observations, conflicts, insufficient flag, missing evidence and diagnostic boundary.
 
-- [ ] **Step 1: Write answer DB RED tests**
+- [x] **Step 1: Write answer DB RED tests**
 
 Test owner-only sessions, valid source ownership, cross-user denial, no raw source body column, source deletion becoming unavailable, anonymous denial and account cascade.
 
-- [ ] **Step 2: Implement migration and DB GREEN**
+- [x] **Step 2: Implement migration and DB GREEN**
 
 Store validated answer JSON plus source ID/type/label/date metadata only. Add strict shape checks and RLS.
 
-- [ ] **Step 3: Write groundedness RED evaluation**
+- [x] **Step 3: Write groundedness RED evaluation**
 
 Fixtures cover timed expression improvement, conflicting work beliefs, insufficient career evidence, diagnostic request, invalid index and observation without citation. Confirm failures before provider/schema implementation.
 
-- [ ] **Step 4: Implement Schema, retrieval and providers**
+- [x] **Step 4: Implement Schema, retrieval and providers**
 
 Normalize bounded question tokens, select owned evidence with relation/category/recency relevance, and enforce total limits. Fake Provider produces deterministic evaluation results. Real OpenAI questions remain disabled before private context retrieval and external request unless separate explicit authorization is added; all local results keep the same fact/inference, conflict, insufficiency and diagnostic boundaries.
 
-- [ ] **Step 5: Write route/component RED tests**
+- [x] **Step 5: Write route/component RED tests**
 
 Test auth before retrieval/provider, invalid 400, empty 422, unavailable 503, timeout 504, invalid output 502, save failure, citations opening source, conflicts, insufficiency, diagnostic boundary, retry and preserved question.
 
-- [ ] **Step 6: Implement route and Question UI**
+- [x] **Step 6: Implement route and Question UI**
 
 Render summary, classified observations, evidence list, conflict section and missing-evidence message. No answer claim without citations. Add correction links to the owning Profile or relation action.
 
-- [ ] **Step 7: Verify and commit**
+- [x] **Step 7: Verify and commit**
 
 Run all Digital Self/provider/API tests, grounded evaluation, ESLint, typecheck and pgTAP. Commit:
 
