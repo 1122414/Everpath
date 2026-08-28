@@ -59,15 +59,15 @@ Run the focused tests, typecheck, lint and diff check; commit `功能：建立�
 - Produces immutable Library versions, private derivations, free/disabled-paid listings, extension/companion catalogs and grants, activity proposals, suggestions and minimized audits.
 - Produces atomic RPCs for creator publication, Path derivation, grant/revoke, candidate import/decision, eligible rating and scoped suggestion creation.
 
-- [ ] **Step 1: Write failing pgTAP coverage**
+- [x] **Step 1: Write failing pgTAP coverage**
 
 Assert public catalog boundaries, draft privacy, immutable versions, cross-user denial, copied Path independence, no adopter disclosure, rating eligibility, grant scope, duplicate/ignored activity, confirm-before-record, revoke denial, Companion Path/data restrictions and cleanup.
 
-- [ ] **Step 2: Implement migration 018**
+- [x] **Step 2: Implement migration 018**
 
 Reuse existing Path stage and record types. Store no credentials or raw provider bodies. Revoke direct private writes and use fixed-search-path security-definer RPCs.
 
-- [ ] **Step 3: Reset and verify database**
+- [x] **Step 3: Reset and verify database**
 
 Run migrations 001–018 from empty state and all pgTAP files through the verified one-time official container. Commit `数据：完成平台版本、授权与候选隔离`.
 
