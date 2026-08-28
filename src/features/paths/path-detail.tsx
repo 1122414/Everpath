@@ -9,6 +9,10 @@ import { NextActionsPanel } from "@/features/companion/next-actions-panel";
 import { ResourcePanel } from "@/features/companion/resource-panel";
 import { StallInsightCard } from "@/features/companion/stall-insight-card";
 import { detectRepeatedStall } from "@/features/companion/stall";
+import { tracesForCurrentStage } from "@/features/companion/stall";
+import { AdjustmentPanel } from "@/features/companion/adjustment-panel";
+import { RouteHistory } from "@/features/companion/route-history";
+import type { AdjustmentProposal, RouteVersionSummary } from "@/features/companion/types";
 
 function formatDate(value: string) {
   return new Intl.DateTimeFormat("zh-CN", {
@@ -23,23 +27,21 @@ export function PathDetail({
   path,
   traces,
   progressionEvents,
+  proposals = [],
+  versions = [],
 }: {
   path: Path;
   traces: TraceRecord[];
   progressionEvents: ProgressionEvent[];
+  proposals?: AdjustmentProposal[];
+  versions?: RouteVersionSummary[];
 }) {
   const currentIndex = path.stages.findIndex((stage) => stage.id === path.currentStageId);
   const currentStage = path.stages[currentIndex];
   const nextStage = path.stages[currentIndex + 1];
   const stageById = new Map(path.stages.map((stage) => [stage.id, stage]));
-  const currentStageEntry = progressionEvents.find(
-    (event) => event.targetStageId === path.currentStageId,
-  );
-  const currentStageStartedAt = currentStageEntry?.happenedAt ?? path.createdAt;
   const stallInsight = detectRepeatedStall(
-    traces.filter(
-      (trace) => Date.parse(trace.happenedAt) >= Date.parse(currentStageStartedAt),
-    ),
+    tracesForCurrentStage(path, traces, progressionEvents),
   );
 
   return (
@@ -92,6 +94,8 @@ export function PathDetail({
         <NextActionsPanel pathId={path.id} />
         <ResourcePanel pathId={path.id} />
         <StallInsightCard insight={stallInsight} />
+        <AdjustmentPanel pathId={path.id} insight={stallInsight} proposals={proposals} />
+        <RouteHistory proposals={proposals} versions={versions} />
       </section>
 
       <section aria-labelledby="traces-heading" className="grid gap-5">

@@ -6,6 +6,10 @@ import { createServerClient } from "@/lib/supabase/server";
 
 import { routePlanConfirmationSchema } from "./schemas";
 import type { LearningPreference } from "./types";
+import { adjustmentDecisionSchema, adjustmentProposalRequestSchema } from "./adjustment-schema";
+import { buildAdjustmentDraft } from "./adjustment-domain";
+import { detectRepeatedStall, tracesForCurrentStage } from "./stall";
+import { getPathDetailForCurrentUser } from "@/features/paths/queries";
 
 export type ConfirmRoutePlanResult =
   | { ok: true; versionNumber: number }
@@ -80,4 +84,67 @@ export async function confirmRoutePlan(
   revalidatePath("/now");
   revalidatePath("/life");
   return { ok: true, versionNumber: data };
+}
+
+export type AdjustmentActionResult =
+  | { ok: true; proposalId?: string; versionNumber?: number | null }
+  | { ok: false; message: string };
+
+export async function createAdjustmentProposal(
+  formData: FormData,
+): Promise<AdjustmentActionResult> {
+  const parsed = adjustmentProposalRequestSchema.safeParse({
+    pathId: stringValue(formData, "pathId"),
+  });
+  if (!parsed.success) return { ok: false, message: "无法读取这条 Path。" };
+
+  const detail = await getPathDetailForCurrentUser(parsed.data.pathId);
+  if (!detail) return { ok: false, message: "无法读取这条 Path。" };
+  const insight = detectRepeatedStall(
+    tracesForCurrentStage(detail.path, detail.traces, detail.progressionEvents),
+  );
+  if (!insight) {
+    return { ok: false, message: "当前还没有足够的同类足迹来生成调整提案。" };
+  }
+  const draft = buildAdjustmentDraft(detail.path, insight);
+  const supabase = await createServerClient();
+  const { data, error } = await supabase.rpc("propose_path_adjustment", {
+    p_path_id: detail.path.id,
+    p_category: insight.category,
+    p_rationale: insight.rationale,
+    p_operation: insight.operation,
+    p_before_snapshot: draft.before,
+    p_after_snapshot: draft.after,
+    p_trace_ids: insight.evidence.map((trace) => trace.id),
+  });
+  if (error || typeof data !== "string") {
+    return { ok: false, message: "调整提案生成失败，请稍后重试。" };
+  }
+  revalidatePath(`/paths/${detail.path.id}`);
+  return { ok: true, proposalId: data };
+}
+
+export async function decideAdjustmentProposal(
+  formData: FormData,
+): Promise<AdjustmentActionResult> {
+  const parsed = adjustmentDecisionSchema.safeParse({
+    proposalId: stringValue(formData, "proposalId"),
+    pathId: stringValue(formData, "pathId"),
+    decision: stringValue(formData, "decision"),
+  });
+  if (!parsed.success) return { ok: false, message: "无法读取这份调整提案。" };
+
+  const supabase = await createServerClient();
+  const { data, error } = await supabase.rpc("decide_path_adjustment", {
+    p_proposal_id: parsed.data.proposalId,
+    p_decision: parsed.data.decision,
+  });
+  if (error || (parsed.data.decision === "accepted" && typeof data !== "number")) {
+    return { ok: false, message: "路线已经变化，请重新生成调整提案。" };
+  }
+  revalidatePath(`/paths/${parsed.data.pathId}`);
+  revalidatePath("/paths");
+  revalidatePath("/now");
+  revalidatePath("/life");
+  return { ok: true, versionNumber: typeof data === "number" ? data : null };
 }

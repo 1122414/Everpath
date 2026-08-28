@@ -81,3 +81,38 @@ export type StallInsight = {
   operation: string;
   evidence: TraceRecord[];
 };
+
+export type RouteSnapshotStage = {
+  title: string;
+  learningContent: string;
+  practiceActions: string[];
+  evidenceGuidance: string;
+};
+
+export type RouteSnapshot = {
+  title: string;
+  goal: string;
+  currentStagePosition: number;
+  stages: RouteSnapshotStage[];
+};
+
+export type AdjustmentProposal = {
+  id: string;
+  pathId: string;
+  category: StallCategory;
+  rationale: string;
+  operation: string;
+  before: RouteSnapshot;
+  after: RouteSnapshot;
+  status: "pending" | "accepted" | "rejected";
+  acceptedVersionNumber: number | null;
+  decidedAt: string | null;
+  createdAt: string;
+};
+
+export type RouteVersionSummary = {
+  versionNumber: number;
+  source: "replanning" | "template" | "adjustment";
+  reason: string;
+  createdAt: string;
+};

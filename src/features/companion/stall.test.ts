@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import type { TraceRecord } from "@/features/paths/types";
+import type { Path, ProgressionEvent, TraceRecord } from "@/features/paths/types";
 
-import { detectRepeatedStall } from "./stall";
+import { detectRepeatedStall, tracesForCurrentStage } from "./stall";
 
 function trace(id: number, content: string, day = id): TraceRecord {
   return {
@@ -74,5 +74,62 @@ describe("detectRepeatedStall", () => {
         trace(2, "之前总中断，今天成功恢复并完成"),
       ]),
     ).toBeNull();
+  });
+});
+
+describe("tracesForCurrentStage", () => {
+  it("阶段建立当天的日期型足迹属于当前阶段", () => {
+    const path = {
+      id: "path-1",
+      title: "练习之径",
+      goal: "稳定练习",
+      type: "skill",
+      status: "active",
+      currentStageId: "stage-1",
+      templateKey: null,
+      templateVersion: null,
+      createdAt: "2026-08-28T12:30:00Z",
+      updatedAt: "2026-08-28T12:30:00Z",
+      stages: [],
+    } satisfies Path;
+
+    expect(
+      tracesForCurrentStage(path, [trace(1, "今天还是卡在这个小节", 28)], []),
+    ).toHaveLength(1);
+  });
+
+  it("进入新阶段前一天的足迹不会参与新阶段判断", () => {
+    const path = {
+      id: "path-1",
+      title: "练习之径",
+      goal: "稳定练习",
+      type: "skill",
+      status: "active",
+      currentStageId: "stage-2",
+      templateKey: null,
+      templateVersion: null,
+      createdAt: "2026-08-20T08:00:00Z",
+      updatedAt: "2026-08-28T08:00:00Z",
+      stages: [],
+    } satisfies Path;
+    const progressionEvents = [{
+      id: "event-1",
+      pathId: "path-1",
+      fromStageId: "stage-1",
+      targetStageId: "stage-2",
+      fromStageTitle: "开始",
+      targetStageTitle: "继续",
+      reason: "准备好了",
+      happenedAt: "2026-08-28T12:30:00Z",
+      createdAt: "2026-08-28T12:30:00Z",
+      traceIds: [],
+    }] satisfies ProgressionEvent[];
+
+    expect(
+      tracesForCurrentStage(path, [
+        trace(1, "昨天卡在这个小节", 27),
+        trace(2, "今天还是卡在这个小节", 28),
+      ], progressionEvents),
+    ).toHaveLength(1);
   });
 });

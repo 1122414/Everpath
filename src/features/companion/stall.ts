@@ -1,4 +1,4 @@
-import type { TraceRecord } from "@/features/paths/types";
+import type { Path, ProgressionEvent, TraceRecord } from "@/features/paths/types";
 
 import type { StallCategory, StallInsight } from "./types";
 
@@ -61,4 +61,18 @@ export function detectRepeatedStall(traces: TraceRecord[]): StallInsight | null 
   }
 
   return null;
+}
+
+export function tracesForCurrentStage(
+  path: Path,
+  traces: TraceRecord[],
+  progressionEvents: ProgressionEvent[],
+) {
+  const entry = progressionEvents.find(
+    (event) => event.targetStageId === path.currentStageId,
+  );
+  const startedOn = (entry?.happenedAt ?? path.createdAt).slice(0, 10);
+  return traces.filter(
+    (trace) => trace.happenedAt.slice(0, 10) >= startedOn,
+  );
 }
