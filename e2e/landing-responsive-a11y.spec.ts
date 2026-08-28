@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 const viewports = [
   { name: "desktop", width: 1440, height: 900 },
@@ -46,6 +46,100 @@ async function expectNoForbiddenProgressCopy(page: Page) {
   const text = await page.locator("body").innerText();
   expect(text).not.toMatch(/\d+%|\bXP\b|经验值|升级/);
 }
+
+async function tabTo(page: Page, target: Locator, maxTabs = 40) {
+  for (let index = 0; index <= maxTabs; index += 1) {
+    const focused = await target
+      .evaluate((element) => element === document.activeElement)
+      .catch(() => false);
+    if (focused) {
+      const focusStyle = await target.evaluate((element) => {
+        const style = getComputedStyle(element);
+        return {
+          boxShadow: style.boxShadow,
+          outlineStyle: style.outlineStyle,
+        };
+      });
+      expect(
+        focusStyle.boxShadow !== "none" || focusStyle.outlineStyle !== "none",
+      ).toBe(true);
+      return;
+    }
+    await page.keyboard.press("Tab");
+  }
+
+  throw new Error(`无法通过 Tab 键聚焦 ${await target.evaluate((element) => element.outerHTML)}`);
+}
+
+test("键盘核心流程：注册、建立 Path、记录足迹并主动进境", async ({ page }) => {
+  const email = `phase1-keyboard-${Date.now()}@example.com`;
+  const pathTitle = "键盘可达之径";
+  const trace = "只使用键盘完成了一次真实记录";
+
+  await page.goto("/signup");
+  await tabTo(page, page.getByLabel("邮箱"));
+  await page.keyboard.type(email);
+  await tabTo(page, page.getByLabel("密码"));
+  await page.keyboard.type("everpath-local-password");
+  await tabTo(page, page.getByRole("button", { name: "创建账号" }));
+  await page.keyboard.press("Enter");
+
+  await expect(page).toHaveURL(/\/onboarding$/);
+  await tabTo(page, page.getByLabel("昵称"));
+  await page.keyboard.type("键盘行路人");
+  await tabTo(page, page.getByRole("button", { name: "开始记录我的路" }));
+  await page.keyboard.press("Enter");
+
+  await expect(page).toHaveURL(/\/now$/);
+  const pathsLink = page
+    .getByRole("navigation", { name: "主导航" })
+    .getByRole("link", { name: "路径" });
+  await tabTo(page, pathsLink);
+  await page.keyboard.press("Enter");
+
+  await expect(page).toHaveURL(/\/paths$/);
+  await tabTo(page, page.getByRole("link", { name: "新建 Path" }));
+  await page.keyboard.press("Enter");
+
+  await expect(page).toHaveURL(/\/paths\/new$/);
+  await tabTo(page, page.getByRole("button", { name: "直接手动建立" }));
+  await page.keyboard.press("Enter");
+  await tabTo(page, page.getByLabel("Path 名称"));
+  await page.keyboard.type(pathTitle);
+  await tabTo(page, page.getByLabel("最终目标"));
+  await page.keyboard.type("验证核心流程不依赖鼠标操作");
+  await tabTo(page, page.getByLabel("阶段 1 名称"));
+  await page.keyboard.type("建立键盘基线");
+  await tabTo(page, page.getByLabel("阶段 2 名称"));
+  await page.keyboard.type("独立完成流程");
+  await tabTo(page, page.getByRole("button", { name: "确认建立 Path" }));
+  await page.keyboard.press("Enter");
+
+  await expect(page).toHaveURL(/\/paths$/);
+  const pathLink = page.getByRole("heading", { name: pathTitle }).getByRole("link");
+  await tabTo(page, pathLink);
+  await page.keyboard.press("Enter");
+
+  await expect(page.getByRole("heading", { name: pathTitle })).toBeVisible();
+  await tabTo(page, page.getByLabel("记录一条足迹"));
+  await page.keyboard.type(trace);
+  await tabTo(page, page.getByRole("button", { name: "保存足迹" }));
+  await page.keyboard.press("Enter");
+  await expect(page.getByText(trace, { exact: true })).toBeVisible();
+
+  await tabTo(page, page.getByRole("button", { name: "我认为可以进境" }));
+  await page.keyboard.press("Enter");
+  await tabTo(page, page.getByLabel("我认为可以进境，因为"));
+  await page.keyboard.type("键盘流程已完整验证并留下真实证据");
+  await tabTo(page, page.getByRole("checkbox", { name: trace }));
+  await page.keyboard.press("Space");
+  await tabTo(page, page.getByRole("button", { name: "确认进境" }));
+  await page.keyboard.press("Enter");
+
+  await expect(
+    page.locator("aside").getByRole("heading", { name: "独立完成流程" }),
+  ).toBeVisible();
+});
 
 for (const viewport of viewports) {
   test(`响应式与无障碍：${viewport.name} 关键页面`, async ({ page }, testInfo) => {
