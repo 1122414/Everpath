@@ -1,4 +1,5 @@
 import type { PathType } from "@/features/paths/types";
+import type { TraceRecord } from "@/features/paths/types";
 
 export const LEARNING_PREFERENCES = [
   "reading",
@@ -68,4 +69,15 @@ export type NextActionsResult = {
   contextNote: string;
   usedTraceIndexes: number[];
   actions: NextAction[];
+};
+
+export type StallCategory = "consistency" | "difficulty" | "scope";
+
+export type StallInsight = {
+  category: StallCategory;
+  neutralLabel: string;
+  rationale: string;
+  uncertainty: string;
+  operation: string;
+  evidence: TraceRecord[];
 };

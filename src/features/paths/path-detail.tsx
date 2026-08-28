@@ -7,6 +7,8 @@ import { TraceForm } from "./trace-form";
 import { RoutePlanner } from "@/features/companion/route-planner";
 import { NextActionsPanel } from "@/features/companion/next-actions-panel";
 import { ResourcePanel } from "@/features/companion/resource-panel";
+import { StallInsightCard } from "@/features/companion/stall-insight-card";
+import { detectRepeatedStall } from "@/features/companion/stall";
 
 function formatDate(value: string) {
   return new Intl.DateTimeFormat("zh-CN", {
@@ -30,6 +32,15 @@ export function PathDetail({
   const currentStage = path.stages[currentIndex];
   const nextStage = path.stages[currentIndex + 1];
   const stageById = new Map(path.stages.map((stage) => [stage.id, stage]));
+  const currentStageEntry = progressionEvents.find(
+    (event) => event.targetStageId === path.currentStageId,
+  );
+  const currentStageStartedAt = currentStageEntry?.happenedAt ?? path.createdAt;
+  const stallInsight = detectRepeatedStall(
+    traces.filter(
+      (trace) => Date.parse(trace.happenedAt) >= Date.parse(currentStageStartedAt),
+    ),
+  );
 
   return (
     <div className="grid gap-8">
@@ -80,6 +91,7 @@ export function PathDetail({
         />
         <NextActionsPanel pathId={path.id} />
         <ResourcePanel pathId={path.id} />
+        <StallInsightCard insight={stallInsight} />
       </section>
 
       <section aria-labelledby="traces-heading" className="grid gap-5">
