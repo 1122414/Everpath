@@ -4,14 +4,8 @@ import { PATH_TYPE_LABELS, type Path, type ProgressionEvent, type TraceRecord } 
 import { ProgressionDialog } from "./progression-dialog";
 import { StageRoute } from "./stage-route";
 import { TraceForm } from "./trace-form";
-import { RoutePlanner } from "@/features/companion/route-planner";
-import { NextActionsPanel } from "@/features/companion/next-actions-panel";
-import { ResourcePanel } from "@/features/companion/resource-panel";
-import { StallInsightCard } from "@/features/companion/stall-insight-card";
-import { detectRepeatedStall } from "@/features/companion/stall";
-import { tracesForCurrentStage } from "@/features/companion/stall";
-import { AdjustmentPanel } from "@/features/companion/adjustment-panel";
-import { RouteHistory } from "@/features/companion/route-history";
+import { CompanionWorkbench } from "@/features/companion/companion-workbench";
+import { detectRepeatedStall, tracesForCurrentStage } from "@/features/companion/stall";
 import type { AdjustmentProposal, RouteVersionSummary } from "@/features/companion/types";
 
 function formatDate(value: string) {
@@ -80,23 +74,12 @@ export function PathDetail({
         </aside>
       </div>
 
-      <section aria-labelledby="companion-heading" className="grid gap-5 rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--brand-soft)] p-5 sm:p-6">
-        <div>
-          <p className="text-sm font-semibold text-[var(--brand-primary)]">伴行 · 可选建议</p>
-          <h2 id="companion-heading" className="mt-1 text-2xl font-semibold">结合这条 Path 想下一步</h2>
-        </div>
-        <RoutePlanner
-          pathId={path.id}
-          pathTitle={path.title}
-          currentGoal={path.goal}
-          currentStagePosition={Math.max(1, currentIndex + 1)}
-        />
-        <NextActionsPanel pathId={path.id} />
-        <ResourcePanel pathId={path.id} />
-        <StallInsightCard insight={stallInsight} />
-        <AdjustmentPanel pathId={path.id} insight={stallInsight} proposals={proposals} />
-        <RouteHistory proposals={proposals} versions={versions} />
-      </section>
+      <CompanionWorkbench
+        path={path}
+        insight={stallInsight}
+        proposals={proposals}
+        versions={versions}
+      />
 
       <section aria-labelledby="traces-heading" className="grid gap-5">
         <h2 id="traces-heading" className="text-2xl font-semibold">足迹</h2>

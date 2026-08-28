@@ -59,6 +59,11 @@ describe("Path Detail 与进境", () => {
 
     expect(screen.getByText("还没有足迹")).toBeInTheDocument();
     expect(screen.getByText(/记录一次真实发生的行动/)).toBeInTheDocument();
+    const routeHeading = screen.getByRole("heading", { name: "完整阶段路线" });
+    const companionHeading = screen.getByRole("heading", { name: "伴行工作台" });
+    expect(
+      routeHeading.compareDocumentPosition(companionHeading) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
   it("进境理由必填并保留去重后的已选 Trace IDs", () => {

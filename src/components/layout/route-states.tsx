@@ -14,7 +14,7 @@ export function RouteLoading({ label }: { label: string }) {
           aria-hidden="true"
           className="mx-auto block size-8 animate-pulse rounded-full bg-[var(--brand-soft)] motion-reduce:animate-none"
         />
-        <p className="mt-4 font-semibold">{label}</p>
+        <h1 className="mt-4 text-xl font-semibold">{label}</h1>
       </div>
     </div>
   );
