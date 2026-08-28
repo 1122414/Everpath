@@ -86,15 +86,15 @@ Run migrations 001–018 from empty state and all pgTAP files through the verifi
 **Interfaces:**
 - Produces sourced Library browsing, local adaptation preview, free independent Path adoption, creator preview/publication and explicit new-version flow.
 
-- [ ] **Step 1: Write failing action and component tests**
+- [x] **Step 1: Write failing action and component tests**
 
 Assert official/professional/community labels, target/applicability/version visibility, adaptation confirmation, copied instance provenance, disabled paid adoption, complete publication validation and old-version preservation.
 
-- [ ] **Step 2: Implement server and UI flows**
+- [x] **Step 2: Implement server and UI flows**
 
 Query public versions separately from private derivations/drafts. Rebuild all RPC payloads from validated fields and keep user Path state independent.
 
-- [ ] **Step 3: Verify and commit**
+- [x] **Step 3: Verify and commit**
 
 Run focused tests, typecheck, lint and diff check; commit `功能：完成 Path Library 与创作者发布`.
 
