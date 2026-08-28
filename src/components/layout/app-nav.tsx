@@ -46,6 +46,20 @@ export function AppNav({
           <Button type="submit" variant="ghost" size="sm">退出</Button>
         </form>
       </div>
+      <nav
+        aria-label="移动主导航"
+        className="grid grid-cols-4 border-t border-[var(--border)] px-2 md:hidden"
+      >
+        {navigation.map((item) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            className="flex min-h-11 items-center justify-center rounded-[var(--radius-control)] px-1 text-xs font-semibold text-[var(--text-secondary)] hover:bg-[var(--brand-soft)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+          >
+            {item.label}
+          </Link>
+        ))}
+      </nav>
     </header>
   );
 }
