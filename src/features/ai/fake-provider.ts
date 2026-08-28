@@ -12,6 +12,11 @@ import {
   type PathDraftInput,
   type WorldlineLiteInput,
 } from "./schemas";
+import {
+  routePlanDraftSchema,
+  routePlanInputSchema,
+  type RoutePlanInput,
+} from "@/features/companion/schemas";
 
 type FakeMode = "success" | "timeout" | "invalid" | "empty";
 
@@ -73,6 +78,134 @@ export class FakeAiProvider implements AiProvider {
     });
 
     return parseAiOutput(worldlineLiteResultSchema, raw);
+  }
+
+  async generateRoutePlan(input: RoutePlanInput, signal?: AbortSignal) {
+    this.assertRequestCanRun(signal);
+    const validInput = routePlanInputSchema.parse(input);
+    const domainText = `${validInput.path.title} ${validInput.path.goal}`.toLocaleLowerCase("zh-CN");
+    const density = validInput.context.weeklyMinutes >= 300 ? 2 : 1;
+    const actions = (items: string[]) => items.slice(0, density);
+
+    const domain = domainText.includes("吉他")
+      ? {
+          capabilities: ["节奏稳定", "和弦转换", "完整演奏"],
+          stages: [
+            {
+              order: 1,
+              title: "稳定节拍",
+              learningContent: "用节拍器建立可重复的基础节奏。",
+              practiceActions: actions(["完成一轮慢速节拍练习", "录制并回听节奏练习"]),
+              evidenceGuidance: "保存一段节奏连续的录音并写下中断位置。",
+            },
+            {
+              order: 2,
+              title: "和弦转换",
+              learningContent: "在常用和弦之间保持动作连贯。",
+              practiceActions: actions(["完成两组慢速和弦转换", "把转换放进四小节伴奏"]),
+              evidenceGuidance: "保存一次转换清楚的短录音。",
+            },
+            {
+              order: 3,
+              title: "完整演奏",
+              learningContent: "串联歌曲段落并保持稳定节奏。",
+              practiceActions: actions(["完整演奏一首目标歌曲", "针对最不稳定段落单独练习"]),
+              evidenceGuidance: "保留一次完整演奏录音与简短复盘。",
+            },
+          ],
+        }
+      : domainText.includes("编程") || domainText.includes("web")
+        ? {
+            capabilities: ["问题拆解", "项目交付", "独立调试"],
+            stages: [
+              {
+                order: 1,
+                title: "问题拆解",
+                learningContent: "把需求转换为可验证的小功能。",
+                practiceActions: actions(["拆解一个小功能", "为拆解结果写验收条件"]),
+                evidenceGuidance: "保留功能清单和可运行的最小提交。",
+              },
+              {
+                order: 2,
+                title: "项目切片",
+                learningContent: "交付一个端到端的小型 Web 切片。",
+                practiceActions: actions(["完成一个数据到界面的切片", "补充一条行为测试"]),
+                evidenceGuidance: "保存可运行链接或带测试的代码提交。",
+              },
+              {
+                order: 3,
+                title: "独立调试",
+                learningContent: "根据症状定位并验证问题根因。",
+                practiceActions: actions(["复现并修复一个真实问题", "记录排查路径"]),
+                evidenceGuidance: "保留失败测试、修复提交和验证结果。",
+              },
+            ],
+          }
+        : domainText.includes("拖延")
+          ? {
+              capabilities: ["识别触发", "缩小启动门槛", "保留真实反馈"],
+              stages: [
+                {
+                  order: 1,
+                  title: "观察启动阻力",
+                  learningContent: "记录具体情境，不把一次停滞定义为人格。",
+                  practiceActions: actions(["记录一次没有开始的具体情境", "写下当时最小可行动作"]),
+                  evidenceGuidance: "保留包含时间、情境和实际反应的足迹。",
+                },
+                {
+                  order: 2,
+                  title: "缩小启动门槛",
+                  learningContent: "把目标缩小为可以立即开始的动作。",
+                  practiceActions: actions(["完成一次十分钟启动", "比较启动前后的阻力"]),
+                  evidenceGuidance: "记录是否开始、实际投入时间和下一次调整。",
+                },
+                {
+                  order: 3,
+                  title: "稳定启动反馈",
+                  learningContent: "用多次真实记录寻找有效条件。",
+                  practiceActions: actions(["重复一次有效启动方式", "复盘一次无效方式"]),
+                  evidenceGuidance: "保留至少两次可比较的启动足迹。",
+                },
+              ],
+            }
+          : {
+              capabilities: ["建立反馈", "持续实践", "独立验证"],
+              stages: [
+                {
+                  order: 1,
+                  title: "建立反馈",
+                  learningContent: "从当前阶段完成一次可回顾实践。",
+                  practiceActions: actions(["完成一次短实践", "记录实践后的变化"]),
+                  evidenceGuidance: "保存一次具体行动及结果。",
+                },
+                {
+                  order: 2,
+                  title: "持续实践",
+                  learningContent: "围绕目标重复有效做法。",
+                  practiceActions: actions(["重复一次有效方法", "调整一个困难点"]),
+                  evidenceGuidance: "保留可比较的两次实践证据。",
+                },
+                {
+                  order: 3,
+                  title: "独立验证",
+                  learningContent: "在真实情境中独立完成目标。",
+                  practiceActions: actions(["完成一次独立应用", "写下结果复盘"]),
+                  evidenceGuidance: "保存真实结果和复盘。",
+                },
+              ],
+            };
+
+    const raw = this.selectRaw({
+      goal: validInput.path.goal,
+      capabilities: domain.capabilities,
+      stages: domain.stages,
+      contextSummary: `基于“${validInput.path.currentStage.title}”、每周 ${validInput.context.weeklyMinutes} 分钟和 ${validInput.recentTraces.length} 条近期足迹。`,
+      uncertainties: validInput.recentTraces.length
+        ? ["建议仍需用下一次真实行动验证。"]
+        : ["近期足迹不足，先用小行动建立反馈。"],
+    });
+
+    return parseAiOutput(routePlanDraftSchema, raw);
   }
 
   private assertRequestCanRun(signal?: AbortSignal) {

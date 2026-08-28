@@ -6,9 +6,17 @@ import type {
   WorldlineLiteInput,
   WorldlineLiteResult,
 } from "./schemas";
+import type {
+  RoutePlanDraft,
+  RoutePlanInput,
+} from "@/features/companion/schemas";
 
 export interface AiProvider {
   generatePathDraft(input: PathDraftInput, signal?: AbortSignal): Promise<PathDraft>;
+  generateRoutePlan(
+    input: RoutePlanInput,
+    signal?: AbortSignal,
+  ): Promise<RoutePlanDraft>;
   generateWorldlineLite(
     input: WorldlineLiteInput,
     signal?: AbortSignal,

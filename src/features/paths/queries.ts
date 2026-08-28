@@ -25,6 +25,9 @@ type PathRow = {
     title: string;
     description: string | null;
     completion_criteria: string | null;
+    practice_actions: unknown;
+    is_active: boolean;
+    route_revision: number;
   }>;
 };
 
@@ -36,6 +39,11 @@ function mapStage(row: PathRow["path_stages"][number]): PathStage {
     title: row.title,
     description: row.description,
     completionCriteria: row.completion_criteria,
+    practiceActions: Array.isArray(row.practice_actions)
+      ? row.practice_actions.filter((value): value is string => typeof value === "string")
+      : [],
+    isActive: row.is_active,
+    routeRevision: row.route_revision,
   };
 }
 
@@ -47,14 +55,17 @@ function mapPath(row: PathRow): Path {
     goal: row.goal,
     status: row.status as PathStatus,
     currentStageId: row.current_stage_id,
-    stages: [...row.path_stages].sort((a, b) => a.position - b.position).map(mapStage),
+    stages: [...row.path_stages]
+      .filter((stage) => stage.is_active)
+      .sort((a, b) => a.position - b.position)
+      .map(mapStage),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
 }
 
 const pathSelect =
-  "id,title,type,goal,status,current_stage_id,created_at,updated_at,path_stages!path_stages_path_id_fkey(id,path_id,position,title,description,completion_criteria)";
+  "id,title,type,goal,status,current_stage_id,created_at,updated_at,path_stages!path_stages_path_id_fkey(id,path_id,position,title,description,completion_criteria,practice_actions,is_active,route_revision)";
 
 export async function listPathsForCurrentUser(): Promise<Path[]> {
   const supabase = await createServerClient();
@@ -88,7 +99,7 @@ export async function getPathDetailForCurrentUser(pathId: string): Promise<{
   if (!path) return null;
 
   const supabase = await createServerClient();
-  const [traceResult, progressionResult] = await Promise.all([
+  const [traceResult, progressionResult, stageResult] = await Promise.all([
     supabase
       .from("records")
       .select(
@@ -104,9 +115,13 @@ export async function getPathDetailForCurrentUser(pathId: string): Promise<{
       )
       .eq("path_id", pathId)
       .order("happened_at", { ascending: false }),
+    supabase
+      .from("path_stages")
+      .select("id,title")
+      .eq("path_id", pathId),
   ]);
 
-  if (traceResult.error || progressionResult.error) {
+  if (traceResult.error || progressionResult.error || stageResult.error) {
     throw new Error("无法读取 Path 历史");
   }
 
@@ -116,6 +131,9 @@ export async function getPathDetailForCurrentUser(pathId: string): Promise<{
     happenedAt: row.happened_at,
     createdAt: row.created_at,
   }));
+  const stageTitleById = new Map(
+    (stageResult.data ?? []).map((stage) => [stage.id, stage.title]),
+  );
   const progressionEvents: ProgressionEvent[] = (progressionResult.data ?? []).map(
     (row) => ({
       id: row.id,
@@ -126,6 +144,8 @@ export async function getPathDetailForCurrentUser(pathId: string): Promise<{
       happenedAt: row.happened_at,
       createdAt: row.created_at,
       traceIds: row.progression_event_traces.map((relation) => relation.record_id),
+      fromStageTitle: stageTitleById.get(row.from_stage_id),
+      targetStageTitle: stageTitleById.get(row.target_stage_id),
     }),
   );
 

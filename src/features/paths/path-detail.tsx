@@ -4,6 +4,7 @@ import { PATH_TYPE_LABELS, type Path, type ProgressionEvent, type TraceRecord } 
 import { ProgressionDialog } from "./progression-dialog";
 import { StageRoute } from "./stage-route";
 import { TraceForm } from "./trace-form";
+import { RoutePlanner } from "@/features/companion/route-planner";
 
 function formatDate(value: string) {
   return new Intl.DateTimeFormat("zh-CN", {
@@ -59,6 +60,19 @@ export function PathDetail({
         </aside>
       </div>
 
+      <section aria-labelledby="companion-heading" className="grid gap-5 rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--brand-soft)] p-5 sm:p-6">
+        <div>
+          <p className="text-sm font-semibold text-[var(--brand-primary)]">伴行 · 可选建议</p>
+          <h2 id="companion-heading" className="mt-1 text-2xl font-semibold">结合这条 Path 想下一步</h2>
+        </div>
+        <RoutePlanner
+          pathId={path.id}
+          pathTitle={path.title}
+          currentGoal={path.goal}
+          currentStagePosition={Math.max(1, currentIndex + 1)}
+        />
+      </section>
+
       <section aria-labelledby="traces-heading" className="grid gap-5">
         <h2 id="traces-heading" className="text-2xl font-semibold">足迹</h2>
         <TraceForm pathId={path.id} />
@@ -88,7 +102,7 @@ export function PathDetail({
             {progressionEvents.map((event) => (
               <li key={event.id} className="rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--bg-surface)] p-4">
                 <p className="font-semibold">
-                  {stageById.get(event.fromStageId)?.title} → {stageById.get(event.targetStageId)?.title}
+                  {event.fromStageTitle ?? stageById.get(event.fromStageId)?.title} → {event.targetStageTitle ?? stageById.get(event.targetStageId)?.title}
                 </p>
                 <p className="mt-2 leading-7 text-[var(--text-secondary)]">{event.reason}</p>
                 <time dateTime={event.happenedAt} className="mt-2 block text-xs text-[var(--text-secondary)]">

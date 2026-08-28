@@ -34,6 +34,9 @@ export type PathStage = {
   title: string;
   description: string | null;
   completionCriteria: string | null;
+  practiceActions?: string[];
+  isActive?: boolean;
+  routeRevision?: number;
 };
 
 export type Path = {
@@ -64,4 +67,6 @@ export type ProgressionEvent = {
   happenedAt: string;
   createdAt: string;
   traceIds: string[];
+  fromStageTitle?: string;
+  targetStageTitle?: string;
 };
