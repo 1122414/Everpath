@@ -20,5 +20,9 @@ export default defineConfig({
     command: "pnpm dev --webpack",
     url: "http://localhost:3000",
     reuseExistingServer: !process.env.CI,
+    env: {
+      ...process.env,
+      AI_PROVIDER: "fake",
+    },
   },
 });

@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 
 import { createPath, type PathActionResult } from "./actions";
+import type { EditablePathDraft } from "./ai-draft-schema";
 import { PATH_TYPE_LABELS, PATH_TYPES, type PathType } from "./types";
 
 type StageRow = {
@@ -21,13 +22,24 @@ const initialStages: StageRow[] = [
   { key: "stage-2", title: "", description: "", completionCriteria: "" },
 ];
 
-export function PathForm() {
-  const nextKey = useRef(3);
+type PathFormInitialValues = Partial<EditablePathDraft>;
+
+export function PathForm({ initialValues = {} }: { initialValues?: PathFormInitialValues }) {
+  const initialStageRows =
+    initialValues.stages && initialValues.stages.length >= 2
+      ? initialValues.stages.map((stage, index) => ({
+          key: `initial-${index + 1}`,
+          title: stage.title,
+          description: stage.description,
+          completionCriteria: stage.completionCriteria,
+        }))
+      : initialStages;
+  const nextKey = useRef(initialStageRows.length + 1);
   const [result, setResult] = useState<PathActionResult | null>(null);
-  const [title, setTitle] = useState("");
-  const [type, setType] = useState<PathType>("skill");
-  const [goal, setGoal] = useState("");
-  const [stages, setStages] = useState(initialStages);
+  const [title, setTitle] = useState(initialValues.title ?? "");
+  const [type, setType] = useState<PathType>(initialValues.type ?? "skill");
+  const [goal, setGoal] = useState(initialValues.goal ?? "");
+  const [stages, setStages] = useState(initialStageRows);
   const [isPending, startTransition] = useTransition();
 
   function updateStage(index: number, field: keyof Omit<StageRow, "key">, value: string) {

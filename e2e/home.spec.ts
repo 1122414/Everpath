@@ -18,6 +18,7 @@ test("此刻的我：空状态与真实变化聚合", async ({ page }) => {
   await expect(page.getByText("最近还没有留下变化。")).toBeVisible();
 
   await page.goto("/paths/new");
+  await page.getByRole("button", { name: "直接手动建立" }).click();
   await page.getByLabel("Path 名称").fill(pathTitle);
   await page.getByLabel("最终目标").fill("建立可持续的行动方式");
   await page.getByLabel("阶段 1 名称").fill("开始行动");

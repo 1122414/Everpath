@@ -64,4 +64,25 @@ describe("createAiProvider", () => {
       reason: "missing_api_key",
     });
   });
+
+  test("开发和测试环境可显式启用 Fake Provider", () => {
+    const availability = createAiProvider({
+      NODE_ENV: "test",
+      AI_PROVIDER: "fake",
+    });
+
+    expect(availability.status).toBe("ready");
+    if (availability.status === "ready") {
+      expect(availability.provider).toBeInstanceOf(FakeAiProvider);
+    }
+  });
+
+  test("生产环境拒绝 Fake Provider", () => {
+    expect(
+      createAiProvider({ NODE_ENV: "production", AI_PROVIDER: "fake" }),
+    ).toEqual({
+      status: "unavailable",
+      reason: "fake_provider_forbidden",
+    });
+  });
 });

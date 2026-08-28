@@ -14,6 +14,7 @@ test("足迹与进境：用真实证据进入下一阶段并保留历史", async
   await page.getByRole("button", { name: "开始记录我的路" }).click();
 
   await page.goto("/paths/new");
+  await page.getByRole("button", { name: "直接手动建立" }).click();
   await page.getByLabel("Path 名称").fill(pathTitle);
   await page.getByLabel("最终目标").fill("形成长期稳定的练习能力");
   await page.getByLabel("阶段 1 名称").fill("开始练习");

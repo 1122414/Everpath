@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 async function createPath(page: Page, title: string) {
   await page.goto("/paths/new");
+  await page.getByRole("button", { name: "直接手动建立" }).click();
   await page.getByLabel("Path 名称").fill(title);
   await page.getByLabel("最终目标").fill(`${title}的最终目标`);
   await page.getByLabel("阶段 1 名称").fill("开始");
