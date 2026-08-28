@@ -4,6 +4,11 @@ import { revalidatePath } from "next/cache";
 
 import { createServerClient } from "@/lib/supabase/server";
 
+import {
+  appendBeliefVersionFormSchema,
+  beliefSuggestionDecisionFormSchema,
+  createBeliefTopicFormSchema,
+} from "./belief-schema";
 import { profileFactFormSchema, profileReviewFormSchema } from "./schemas";
 
 export type ProfileActionResult = { ok: true } | { ok: false; message: string };
@@ -69,6 +74,85 @@ export async function reviewProfileInference(
     };
   }
 
+  revalidatePath("/now");
+  return { ok: true };
+}
+
+export async function createBeliefTopic(
+  formData: FormData,
+): Promise<ProfileActionResult> {
+  const parsed = createBeliefTopicFormSchema.safeParse({
+    title: stringValue(formData, "title"),
+    normalizedTopic: stringValue(formData, "normalizedTopic"),
+    content: stringValue(formData, "content"),
+    effectiveFrom: stringValue(formData, "effectiveFrom"),
+    recordId: stringValue(formData, "recordId"),
+  });
+  if (!parsed.success) {
+    return { ok: false, message: "请补全信念主题后重试。" };
+  }
+
+  const supabase = await createServerClient();
+  const { error } = await supabase.rpc("create_belief_topic", {
+    p_title: parsed.data.title,
+    p_normalized_topic: parsed.data.normalizedTopic,
+    p_content: parsed.data.content,
+    p_effective_from: parsed.data.effectiveFrom,
+    p_record_id: parsed.data.recordId || null,
+  });
+  if (error) {
+    return { ok: false, message: "信念主题暂时无法保存，请稍后重试。" };
+  }
+  revalidatePath("/now");
+  return { ok: true };
+}
+
+export async function appendBeliefVersion(
+  formData: FormData,
+): Promise<ProfileActionResult> {
+  const parsed = appendBeliefVersionFormSchema.safeParse({
+    topicId: stringValue(formData, "topicId"),
+    content: stringValue(formData, "content"),
+    effectiveFrom: stringValue(formData, "effectiveFrom"),
+    recordId: stringValue(formData, "recordId"),
+  });
+  if (!parsed.success) {
+    return { ok: false, message: "请补全新的信念版本后重试。" };
+  }
+
+  const supabase = await createServerClient();
+  const { error } = await supabase.rpc("append_belief_version", {
+    p_topic_id: parsed.data.topicId,
+    p_content: parsed.data.content,
+    p_effective_from: parsed.data.effectiveFrom,
+    p_record_id: parsed.data.recordId || null,
+  });
+  if (error) {
+    return { ok: false, message: "信念版本暂时无法保存，请检查日期后重试。" };
+  }
+  revalidatePath("/now");
+  return { ok: true };
+}
+
+export async function decideBeliefTopicSuggestion(
+  formData: FormData,
+): Promise<ProfileActionResult> {
+  const parsed = beliefSuggestionDecisionFormSchema.safeParse({
+    suggestionId: stringValue(formData, "suggestionId"),
+    decision: stringValue(formData, "decision"),
+  });
+  if (!parsed.success) {
+    return { ok: false, message: "请选择同一主题或分开保留。" };
+  }
+
+  const supabase = await createServerClient();
+  const { error } = await supabase.rpc("decide_belief_topic_suggestion", {
+    p_suggestion_id: parsed.data.suggestionId,
+    p_decision: parsed.data.decision,
+  });
+  if (error) {
+    return { ok: false, message: "信念主题决定暂时无法保存，请稍后重试。" };
+  }
   revalidatePath("/now");
   return { ok: true };
 }

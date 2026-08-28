@@ -255,23 +255,23 @@ git commit -m "功能：完成档案历史与时期比较"
 - Database: `belief_topics`, immutable `belief_versions`, `belief_version_sources`, RPCs `create_belief_topic`, `append_belief_version`, `decide_belief_topic_suggestion`.
 - UI: topic list, version timeline, source links and explicit merge-versus-separate decision.
 
-- [ ] **Step 1: Write DB RED tests**
+- [x] **Step 1: Write DB RED tests**
 
 Test owner-only topics and versions, sequential version number, old-version immutability, effective interval closure, valid owned belief-record source, cross-user rejection, introduced versus revised events, unconfirmed merge doing nothing, confirmed merge appending rather than overwriting and account cascade.
 
-- [ ] **Step 2: Implement DB GREEN**
+- [x] **Step 2: Implement DB GREEN**
 
 Use row locks and an active-version uniqueness rule. Normal updates to version content are denied. Topic merge suggestions store no mutation until the user decides.
 
-- [ ] **Step 3: Write domain/action/component RED tests**
+- [x] **Step 3: Write domain/action/component RED tests**
 
 Test strict content/time bounds, existing belief-record import, same-topic append, separate-topic choice, preserved old text, concrete version citation labels, empty and error states.
 
-- [ ] **Step 4: Implement minimum Belief UI**
+- [x] **Step 4: Implement minimum Belief UI**
 
 Add new topic, append revision, source display and merge decision. Keep belief life records unchanged as original evidence.
 
-- [ ] **Step 5: Verify and commit**
+- [x] **Step 5: Verify and commit**
 
 Run affected Vitest, ESLint, typecheck and all pgTAP tests. Commit:
 

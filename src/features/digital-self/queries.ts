@@ -7,6 +7,9 @@ import {
   type ProfileEvidence,
 } from "./schemas";
 import type {
+  BeliefRecordOption,
+  BeliefTopic,
+  BeliefTopicSuggestion,
   ProfileItem,
   ProfileItemSource,
   ProfileSnapshot,
@@ -45,6 +48,38 @@ type SnapshotRow = {
   captured_at: string;
   reason: string;
   snapshot: unknown;
+};
+
+type BeliefVersionRow = {
+  id: string;
+  version_number: number;
+  content: string;
+  effective_from: string;
+  effective_to: string | null;
+  change_kind: "introduced" | "revised";
+  belief_version_sources: Array<{
+    id: string;
+    record_id: string | null;
+    source_label: string;
+    source_happened_at: string;
+  }>;
+};
+
+type BeliefTopicRow = {
+  id: string;
+  title: string;
+  normalized_topic: string;
+  belief_versions: BeliefVersionRow[];
+};
+
+type BeliefSuggestionRow = {
+  id: string;
+  suggested_topic_id: string;
+  source_record_id: string;
+  proposed_title: string;
+  proposed_normalized_topic: string;
+  proposed_content: string;
+  proposed_effective_from: string;
 };
 
 function sourceId(source: SourceRow) {
@@ -227,6 +262,88 @@ export async function getProfileCandidateContext(
   ]
     .sort((a, b) => b.happenedAt.localeCompare(a.happenedAt))
     .slice(0, 12);
+}
+
+export async function getBeliefHistory(userId: string): Promise<{
+  topics: BeliefTopic[];
+  suggestions: BeliefTopicSuggestion[];
+  beliefRecords: BeliefRecordOption[];
+  loadError: boolean;
+}> {
+  const supabase = await createServerClient();
+  const [topicResult, suggestionResult, recordResult] = await Promise.all([
+    supabase
+      .from("belief_topics")
+      .select(
+        "id,title,normalized_topic,belief_versions(id,version_number,content,effective_from,effective_to,change_kind,belief_version_sources(id,record_id,source_label,source_happened_at))",
+      )
+      .eq("user_id", userId)
+      .order("updated_at", { ascending: false }),
+    supabase
+      .from("belief_topic_suggestions")
+      .select(
+        "id,suggested_topic_id,source_record_id,proposed_title,proposed_normalized_topic,proposed_content,proposed_effective_from",
+      )
+      .eq("user_id", userId)
+      .eq("status", "pending")
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("records")
+      .select("id,content,happened_at")
+      .eq("user_id", userId)
+      .eq("type", "belief")
+      .order("happened_at", { ascending: false })
+      .limit(50),
+  ]);
+  if (topicResult.error || suggestionResult.error || recordResult.error) {
+    throw new Error("无法读取信念版本");
+  }
+
+  const topics = ((topicResult.data ?? []) as unknown as BeliefTopicRow[]).map((topic) => ({
+    id: topic.id,
+    title: topic.title,
+    normalizedTopic: topic.normalized_topic,
+    versions: [...topic.belief_versions]
+      .sort((a, b) => a.version_number - b.version_number)
+      .map((version) => ({
+        id: version.id,
+        versionNumber: version.version_number,
+        content: version.content,
+        effectiveFrom: version.effective_from,
+        effectiveTo: version.effective_to,
+        changeKind: version.change_kind,
+        sources: version.belief_version_sources.map((source) => ({
+          id: source.record_id ?? source.id,
+          label: source.source_label,
+          happenedAt: source.source_happened_at,
+          available: source.record_id !== null,
+        })),
+      })),
+  }));
+  const titleByTopic = new Map(topics.map((topic) => [topic.id, topic.title]));
+  const suggestions = ((suggestionResult.data ?? []) as BeliefSuggestionRow[]).map(
+    (suggestion) => ({
+      id: suggestion.id,
+      suggestedTopicId: suggestion.suggested_topic_id,
+      suggestedTopicTitle: titleByTopic.get(suggestion.suggested_topic_id) ?? "已有主题",
+      proposedTitle: suggestion.proposed_title,
+      proposedNormalizedTopic: suggestion.proposed_normalized_topic,
+      proposedContent: suggestion.proposed_content,
+      proposedEffectiveFrom: suggestion.proposed_effective_from,
+      sourceRecordId: suggestion.source_record_id,
+    }),
+  );
+
+  return {
+    topics,
+    suggestions,
+    beliefRecords: (recordResult.data ?? []).map((record) => ({
+      id: record.id,
+      content: record.content,
+      happenedAt: record.happened_at,
+    })),
+    loadError: false,
+  };
 }
 
 export async function saveProfileCandidates(input: {

@@ -91,6 +91,47 @@ export type ProfileSnapshot = {
   items: ProfileSnapshotItem[];
 };
 
+export type BeliefVersionSource = {
+  id: string;
+  label: string;
+  happenedAt: string;
+  available: boolean;
+};
+
+export type BeliefVersion = {
+  id: string;
+  versionNumber: number;
+  content: string;
+  effectiveFrom: string;
+  effectiveTo: string | null;
+  changeKind: "introduced" | "revised";
+  sources: BeliefVersionSource[];
+};
+
+export type BeliefTopic = {
+  id: string;
+  title: string;
+  normalizedTopic: string;
+  versions: BeliefVersion[];
+};
+
+export type BeliefTopicSuggestion = {
+  id: string;
+  suggestedTopicId: string;
+  suggestedTopicTitle: string;
+  proposedTitle: string;
+  proposedNormalizedTopic: string;
+  proposedContent: string;
+  proposedEffectiveFrom: string;
+  sourceRecordId: string;
+};
+
+export type BeliefRecordOption = {
+  id: string;
+  content: string;
+  happenedAt: string;
+};
+
 export const PROFILE_CATEGORY_LABELS: Record<ProfileCategory, string> = {
   life_stage: "人生阶段",
   skill: "技能与能力",

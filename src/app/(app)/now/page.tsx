@@ -1,7 +1,8 @@
 import { requireCompletedProfile } from "@/features/auth/queries";
+import { BeliefHistory } from "@/features/digital-self/belief-history";
 import { ProfileHistory } from "@/features/digital-self/profile-history";
 import { ProfileSection } from "@/features/digital-self/profile-section";
-import { getDigitalSelfProfile } from "@/features/digital-self/queries";
+import { getBeliefHistory, getDigitalSelfProfile } from "@/features/digital-self/queries";
 import { ActivePaths } from "@/features/home/active-paths";
 import { CurrentSelf } from "@/features/home/current-self";
 import { getHomeSnapshot } from "@/features/home/queries";
@@ -17,6 +18,12 @@ export default async function NowPage() {
     snapshots: [],
     historyLoadError: true,
   }));
+  const beliefs = await getBeliefHistory(profile.id).catch(() => ({
+    topics: [],
+    suggestions: [],
+    beliefRecords: [],
+    loadError: true,
+  }));
 
   return (
     <div className="grid gap-10">
@@ -25,6 +32,12 @@ export default async function NowPage() {
       <ProfileHistory
         snapshots={digitalSelf.snapshots}
         loadError={digitalSelf.historyLoadError}
+      />
+      <BeliefHistory
+        topics={beliefs.topics}
+        suggestions={beliefs.suggestions}
+        beliefRecords={beliefs.beliefRecords}
+        loadError={beliefs.loadError}
       />
       <ActivePaths paths={snapshot.activePaths} />
       <RecentChanges changes={snapshot.recentChanges} />
