@@ -178,19 +178,19 @@ Run `pnpm test:e2e`, inspect screenshots and commit `测试：完成 Phase 5 平
 - Create: `docs/releases/2026-08-29_phase-5-verification.md`
 - Modify: `docs/superpowers/plans/2026-08-29_phase-5-platform-implementation.md`
 
-- [ ] **Step 1: Audit scope, secrets and platform isolation**
+- [x] **Step 1: Audit scope, secrets and platform isolation**
 
 Map all Phase 5 criteria, scan for credential/raw payload storage, adopter disclosure, direct Profile/external writes, dynamic execution, checkout and global-archive grants.
 
-- [ ] **Step 2: Run fresh full gates**
+- [x] **Step 2: Run fresh full gates**
 
 Run `pnpm verify`, migrations 001–018, all pgTAP, `pnpm test:e2e`, platform contract tests, secret scan and diff check.
 
-- [ ] **Step 3: Establish and verify remote branch**
+- [x] **Step 3: Establish and verify remote branch**
 
 Push `codex/phase-5`, compare local `HEAD` to `refs/heads/codex/phase-5`, then record the verified hash.
 
-- [ ] **Step 4: Write release record, commit and verify final remote**
+- [x] **Step 4: Write release record, commit and verify final remote**
 
 Record exact counts, screenshots, trust/permission review and unverified OAuth/payment/hosted risks. Commit `验证：完成 Phase 5 发布验收`, push, and require final local/remote hash equality.
 
