@@ -210,25 +210,25 @@ git commit -m "功能：完成可审阅的数字自我档案"
 - Domain: `compareProfileSnapshots(past, current)` returns `added`, `changed`, `ended`, `retained`.
 - UI: `ProfileHistory` selects a real timestamp and displays current versus selected history.
 
-- [ ] **Step 1: Write snapshot DB RED tests**
+- [x] **Step 1: Write snapshot DB RED tests**
 
 Test baseline snapshot, monotonic version numbers, owner-only read, ordinary insert/update/delete denial, current mutation plus snapshot atomicity, two readable timepoints, current corrections not rewriting old JSON, source deletion not preserving body text, and account cascade.
 
-- [ ] **Step 2: Implement migration and update mutation RPCs**
+- [x] **Step 2: Implement migration and update mutation RPCs**
 
 Lock the user's Profile row, build a fixed minimal JSON projection and append exactly one version per confirmed mutation. Do not synthesize pre-Phase-3 timestamps.
 
 Reset DB and verify full pgTAP green.
 
-- [ ] **Step 3: Write comparison RED tests**
+- [x] **Step 3: Write comparison RED tests**
 
 Use two explicit fixtures to test all four buckets, topic matching, timestamps, conflicting items and stable ordering. Assert serialized output contains no `score`, `percent`, `%`, `rank` or radar data.
 
-- [ ] **Step 4: Implement comparison and UI GREEN**
+- [x] **Step 4: Implement comparison and UI GREEN**
 
 Build a pure comparison function and accessible version selector. Display exact version dates; use “一年前” only when the selected timestamp actually qualifies. Source-deleted entries remain readable as historical statements with unavailable-source labels.
 
-- [ ] **Step 5: Verify and commit**
+- [x] **Step 5: Verify and commit**
 
 Run affected Vitest, ESLint, typecheck and full DB tests. Commit:
 

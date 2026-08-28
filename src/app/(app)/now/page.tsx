@@ -1,4 +1,5 @@
 import { requireCompletedProfile } from "@/features/auth/queries";
+import { ProfileHistory } from "@/features/digital-self/profile-history";
 import { ProfileSection } from "@/features/digital-self/profile-section";
 import { getDigitalSelfProfile } from "@/features/digital-self/queries";
 import { ActivePaths } from "@/features/home/active-paths";
@@ -13,12 +14,18 @@ export default async function NowPage() {
   const digitalSelf = await getDigitalSelfProfile(profile.id).catch(() => ({
     items: [],
     loadError: true,
+    snapshots: [],
+    historyLoadError: true,
   }));
 
   return (
     <div className="grid gap-10">
       <CurrentSelf profile={snapshot.profile} />
       <ProfileSection items={digitalSelf.items} loadError={digitalSelf.loadError} />
+      <ProfileHistory
+        snapshots={digitalSelf.snapshots}
+        loadError={digitalSelf.historyLoadError}
+      />
       <ActivePaths paths={snapshot.activePaths} />
       <RecentChanges changes={snapshot.recentChanges} />
       <WorldlinePreview />

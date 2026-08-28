@@ -62,6 +62,35 @@ export type ProfileItem = {
   sources: ProfileItemSource[];
 };
 
+export const PROFILE_SNAPSHOT_REASONS = [
+  "baseline",
+  "manual",
+  "manual_fact",
+  "inference_confirmed",
+  "inference_rejected",
+  "inference_corrected",
+  "projection_sync",
+] as const;
+
+export type ProfileSnapshotReason = (typeof PROFILE_SNAPSHOT_REASONS)[number];
+
+export type ProfileSnapshotSource = ProfileItemSource & {
+  available: boolean;
+};
+
+export type ProfileSnapshotItem = Omit<ProfileItem, "updatedAt" | "sources"> & {
+  effectiveTo: string | null;
+  sources: ProfileSnapshotSource[];
+};
+
+export type ProfileSnapshot = {
+  id: string;
+  versionNumber: number;
+  capturedAt: string;
+  reason: ProfileSnapshotReason;
+  items: ProfileSnapshotItem[];
+};
+
 export const PROFILE_CATEGORY_LABELS: Record<ProfileCategory, string> = {
   life_stage: "人生阶段",
   skill: "技能与能力",

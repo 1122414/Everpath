@@ -3,12 +3,45 @@ import { z } from "zod";
 import {
   PROFILE_CATEGORIES,
   PROFILE_CLASSIFICATIONS,
+  PROFILE_SNAPSHOT_REASONS,
   PROFILE_SOURCE_TYPES,
 } from "./types";
 
 export const profileCategorySchema = z.enum(PROFILE_CATEGORIES);
 export const profileClassificationSchema = z.enum(PROFILE_CLASSIFICATIONS);
 export const profileSourceTypeSchema = z.enum(PROFILE_SOURCE_TYPES);
+export const profileSnapshotReasonSchema = z.enum(PROFILE_SNAPSHOT_REASONS);
+
+export const profileSnapshotPayloadSchema = z
+  .object({
+    items: z.array(
+      z
+        .object({
+          id: z.string().uuid(),
+          category: profileCategorySchema,
+          statement: z.string().trim().min(1).max(500),
+          normalizedTopic: z.string().trim().min(1).max(160),
+          classification: profileClassificationSchema,
+          adoptionStatus: z.literal("adopted"),
+          evidenceStatus: z.enum(["supported", "missing"]),
+          effectiveFrom: z.string().datetime({ offset: true }),
+          effectiveTo: z.string().datetime({ offset: true }).nullable(),
+          sources: z.array(
+            z
+              .object({
+                type: profileSourceTypeSchema,
+                id: z.string().uuid(),
+                label: z.string().trim().min(1).max(160),
+                happenedAt: z.string().datetime({ offset: true }),
+                availableAtCapture: z.boolean(),
+              })
+              .strict(),
+          ),
+        })
+        .strict(),
+    ),
+  })
+  .strict();
 
 export const profileEvidenceSchema = z
   .object({

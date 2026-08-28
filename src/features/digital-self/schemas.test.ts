@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   profileCandidateInputSchema,
   profileCandidatesResultSchemaFor,
+  profileSnapshotPayloadSchema,
 } from "./schemas";
 
 const evidence = [
@@ -103,6 +104,45 @@ describe("Digital Self Profile candidate schemas", () => {
     ).toThrow();
     expect(() =>
       schema.parse({ candidates: Array.from({ length: 6 }, () => candidate) }),
+    ).toThrow();
+  });
+});
+
+describe("Profile snapshot schema", () => {
+  it("只接受固定最小字段并拒绝评分与原文副本", () => {
+    const snapshot = {
+      items: [
+        {
+          id: "12300000-0000-4000-8000-000000000001",
+          category: "preference",
+          statement: "我偏好结构化反馈",
+          normalizedTopic: "反馈偏好",
+          classification: "user_fact",
+          adoptionStatus: "adopted",
+          evidenceStatus: "supported",
+          effectiveFrom: "2026-08-01T08:00:00Z",
+          effectiveTo: null,
+          sources: [
+            {
+              type: "record",
+              id: "12300000-0000-4000-8000-000000000002",
+              label: "人生记录",
+              happenedAt: "2026-08-01T08:00:00Z",
+              availableAtCapture: true,
+            },
+          ],
+        },
+      ],
+    };
+
+    expect(profileSnapshotPayloadSchema.parse(snapshot)).toEqual(snapshot);
+    expect(() =>
+      profileSnapshotPayloadSchema.parse({ ...snapshot, score: 86 }),
+    ).toThrow();
+    expect(() =>
+      profileSnapshotPayloadSchema.parse({
+        items: [{ ...snapshot.items[0], sourceBody: "不应复制的原文" }],
+      }),
     ).toThrow();
   });
 });

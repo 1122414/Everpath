@@ -1,7 +1,17 @@
 import { createServerClient } from "@/lib/supabase/server";
 
-import type { ProfileCandidate, ProfileEvidence } from "./schemas";
-import type { ProfileItem, ProfileItemSource, ProfileSourceType } from "./types";
+import {
+  profileSnapshotPayloadSchema,
+  profileSnapshotReasonSchema,
+  type ProfileCandidate,
+  type ProfileEvidence,
+} from "./schemas";
+import type {
+  ProfileItem,
+  ProfileItemSource,
+  ProfileSnapshot,
+  ProfileSourceType,
+} from "./types";
 
 type SourceRow = {
   id: string;
@@ -29,6 +39,14 @@ type ItemRow = {
   profile_item_sources: SourceRow[];
 };
 
+type SnapshotRow = {
+  id: string;
+  version_number: number;
+  captured_at: string;
+  reason: string;
+  snapshot: unknown;
+};
+
 function sourceId(source: SourceRow) {
   return source.profile_id
     ?? source.path_id
@@ -48,9 +66,18 @@ function mapSource(source: SourceRow): ProfileItemSource {
   };
 }
 
+function sourceKey(type: string, id: string) {
+  return `${type}:${id}`;
+}
+
 export async function getDigitalSelfProfile(
   userId: string,
-): Promise<{ items: ProfileItem[]; loadError: boolean }> {
+): Promise<{
+  items: ProfileItem[];
+  loadError: boolean;
+  snapshots: ProfileSnapshot[];
+  historyLoadError: boolean;
+}> {
   const supabase = await createServerClient();
   const { error: syncError } = await supabase.rpc("sync_profile_facts");
   if (syncError) throw new Error("无法同步数字自我事实");
@@ -64,8 +91,60 @@ export async function getDigitalSelfProfile(
     .order("updated_at", { ascending: false });
   if (error) throw new Error("无法读取数字自我档案");
 
+  const [snapshotResult, sourceResult] = await Promise.all([
+    supabase
+      .from("profile_snapshots")
+      .select("id,version_number,captured_at,reason,snapshot")
+      .eq("user_id", userId)
+      .order("version_number", { ascending: false })
+      .limit(50),
+    supabase
+      .from("profile_item_sources")
+      .select(
+        "id,source_kind,profile_id,path_id,path_stage_id,record_id,progression_event_id,route_version_id,source_label,source_happened_at",
+      )
+      .limit(1000),
+  ]);
+
+  let snapshots: ProfileSnapshot[] = [];
+  let historyLoadError = Boolean(snapshotResult.error || sourceResult.error);
+  if (!historyLoadError) {
+    const availableSources = new Set(
+      ((sourceResult.data ?? []) as SourceRow[]).map((source) =>
+        sourceKey(source.source_kind, sourceId(source))),
+    );
+    try {
+      snapshots = ((snapshotResult.data ?? []) as SnapshotRow[])
+        .map((row) => {
+          const payload = profileSnapshotPayloadSchema.parse(row.snapshot);
+          return {
+            id: row.id,
+            versionNumber: row.version_number,
+            capturedAt: row.captured_at,
+            reason: profileSnapshotReasonSchema.parse(row.reason),
+            items: payload.items.map((item) => ({
+              ...item,
+              sources: item.sources.map((source) => ({
+                id: source.id,
+                type: source.type,
+                label: source.label,
+                happenedAt: source.happenedAt,
+                available: availableSources.has(sourceKey(source.type, source.id)),
+              })),
+            })),
+          };
+        })
+        .sort((a, b) => a.versionNumber - b.versionNumber);
+    } catch {
+      snapshots = [];
+      historyLoadError = true;
+    }
+  }
+
   return {
     loadError: false,
+    snapshots,
+    historyLoadError,
     items: ((data ?? []) as unknown as ItemRow[]).map((row) => ({
       id: row.id,
       category: row.category,
