@@ -26,6 +26,7 @@
 - `/now` keeps Phase 1 / 2 Home behavior. Digital Self failure must remain local to its module.
 - Every task starts with a meaningful failing test, records the expected RED, implements minimum GREEN, runs the stated fresh checks and creates exactly one focused Chinese commit.
 - All plan and release Markdown files use `YYYY-MM-DD_XXX.md` names.
+- On this host, Supabase CLI 2.116.0 can bind a newly created `/private/tmp` worktree as an empty directory. If `supabase test db` reports `NOTESTS`, use the official `public.ecr.aws/supabase/pg_prove:3.36` image plus `docker cp` as recorded in `docs/releases/2026-08-29_phase-3-baseline.md`; zero discovered tests never count as a pass.
 
 ---
 
@@ -45,6 +46,10 @@ Create `/private/tmp/everpath-phase-3` on `codex/phase-3` from Phase 2 release `
 
 Write an OpenAI request regression test, observe the six-versus-five failure, change the instruction to five and commit `修复：同步下一步建议的足迹上下文边界`.
 
+- [x] **Step 2a: Close the regression-test typecheck gap**
+
+The first full gate exposed that Vitest runtime globals did not satisfy project typecheck. Add the explicit `vi` import, verify the provider test plus typecheck and commit `修复：补全模型回归测试类型导入`.
+
 - [x] **Step 3: Compare and select data approaches**
 
 Reject rebuild-only and snapshot-only approaches. Select current structured items plus immutable snapshots, explicit PostgreSQL relations and text-first accessible UI.
@@ -53,7 +58,7 @@ Reject rebuild-only and snapshot-only approaches. Select current structured item
 
 Check all P3 acceptance IDs, deletion semantics and forbidden scope. Commit `规格：确认 Phase 3 数字自我设计`.
 
-- [ ] **Step 5: Self-review and commit this plan**
+- [x] **Step 5: Self-review and commit this plan**
 
 Run `git diff --check`, scan for placeholders, verify Tasks 2–9 cover every exit criterion and commit:
 
@@ -68,11 +73,11 @@ git commit -m "计划：制定 Phase 3 实施方案"
 
 **Consumes:** Phase 2 release commit `e4e9614`, local Supabase, the locked dependency graph and Playwright browsers.
 
-- [ ] **Step 1: Verify clean branch and dependency lock**
+- [x] **Step 1: Verify clean branch and dependency lock**
 
 Run `git status --short --branch`, `pnpm install --frozen-lockfile` and record Node/pnpm versions without exposing `.env.local` values.
 
-- [ ] **Step 2: Run application baseline**
+- [x] **Step 2: Run application baseline**
 
 Run:
 
@@ -82,7 +87,7 @@ pnpm verify
 
 Expected: lint, typecheck, all Phase 1 / 2 Vitest tests and production build pass.
 
-- [ ] **Step 3: Run database baseline**
+- [x] **Step 3: Run database baseline**
 
 Run:
 
@@ -93,11 +98,11 @@ pnpm exec supabase test db
 
 Expected: migrations 001–011 reset successfully and all pgTAP assertions pass.
 
-- [ ] **Step 4: Run browser baseline**
+- [x] **Step 4: Run browser baseline**
 
 Run `pnpm test:e2e` and expect all Phase 1 / 2 scenarios to pass with Digital Self absent.
 
-- [ ] **Step 5: Record honest readiness and commit**
+- [x] **Step 5: Record honest readiness and commit**
 
 Write commands, counts, commit hash, local-service state and external gaps. Do not claim live OpenAI, hosted Supabase or Vercel readiness without credentials and execution. Verify the doc, then commit:
 
@@ -501,11 +506,12 @@ Push `codex/phase-3` to `origin`, then compare local and remote commit hashes. D
 1. `修复：同步下一步建议的足迹上下文边界`
 2. `规格：确认 Phase 3 数字自我设计`
 3. `计划：制定 Phase 3 实施方案`
-4. `验证：确认 Phase 3 前置基线`
-5. `功能：完成可审阅的数字自我档案`
-6. `功能：完成档案历史与时期比较`
-7. `功能：完成信念版本历史`
-8. `功能：完成人生关系 1.0`
-9. `功能：完成有证据的数字自我问答`
-10. `界面：完成数字自我整合体验`
-11. `验证：完成 Phase 3 发布验收`
+4. `修复：补全模型回归测试类型导入`
+5. `验证：确认 Phase 3 前置基线`
+6. `功能：完成可审阅的数字自我档案`
+7. `功能：完成档案历史与时期比较`
+8. `功能：完成信念版本历史`
+9. `功能：完成人生关系 1.0`
+10. `功能：完成有证据的数字自我问答`
+11. `界面：完成数字自我整合体验`
+12. `验证：完成 Phase 3 发布验收`
