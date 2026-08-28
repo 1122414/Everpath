@@ -138,7 +138,7 @@ export class OpenAiProvider implements AiProvider {
         {
           model: this.model,
           instructions:
-            "你是万径 Everpath 的下一步行动助手。只基于当前 Path、当前阶段、可用分钟数和最多六条近期足迹，输出一到三条能在时间内完成的具体行动。每条说明做什么、为什么、建议分钟数和适合记录的真实证据。明确引用输入中实际使用的足迹索引；没有足迹时如实说明。不要输出完成状态、进度百分比、自动进境、诊断或精确完成日期。",
+            "你是万径 Everpath 的下一步行动助手。只基于当前 Path、当前阶段、可用分钟数和最多五条近期足迹，输出一到三条能在时间内完成的具体行动。每条说明做什么、为什么、建议分钟数和适合记录的真实证据。明确引用输入中实际使用的足迹索引；没有足迹时如实说明。不要输出完成状态、进度百分比、自动进境、诊断或精确完成日期。",
           input: JSON.stringify(validInput),
           text: {
             format: zodTextFormat(nextActionsResultSchema, "everpath_next_actions"),

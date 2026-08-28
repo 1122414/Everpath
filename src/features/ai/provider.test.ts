@@ -2,9 +2,24 @@ import { describe, expect, test } from "vitest";
 
 import { FakeAiProvider } from "./fake-provider";
 import { createAiProvider } from "./index";
+import { OpenAiProvider } from "./openai-provider";
 import { AiProviderOutputError, AiProviderTimeoutError } from "./provider";
 import type { RoutePlanInput } from "@/features/companion/schemas";
 import type { NextActionsInput } from "@/features/companion/schemas";
+
+const { parseResponse } = vi.hoisted(() => ({
+  parseResponse: vi.fn(),
+}));
+
+vi.mock("openai", () => {
+  class MockOpenAI {
+    static APIConnectionTimeoutError = class extends Error {};
+
+    responses = { parse: parseResponse };
+  }
+
+  return { default: MockOpenAI };
+});
 
 const pathInput = {
   goal: "建立稳定的前端工程实践能力",
@@ -200,5 +215,32 @@ describe("createAiProvider", () => {
       status: "unavailable",
       reason: "fake_provider_forbidden",
     });
+  });
+});
+
+describe("OpenAiProvider", () => {
+  test("下一步行动提示词与五条足迹输入上限一致", async () => {
+    parseResponse.mockResolvedValueOnce({
+      output_parsed: {
+        contextNote: "参考了一条近期足迹。",
+        usedTraceIndexes: [0],
+        actions: [
+          {
+            title: "完成一次短练习",
+            why: "延续最近的真实进展",
+            minutes: 15,
+            evidencePrompt: "保存练习记录",
+          },
+        ],
+      },
+    });
+    const provider = new OpenAiProvider({ apiKey: "test-key" });
+
+    await provider.generateNextActions(actionsInput(15));
+
+    expect(parseResponse).toHaveBeenCalledOnce();
+    expect(parseResponse.mock.calls[0]?.[0].instructions).toContain(
+      "最多五条近期足迹",
+    );
   });
 });
