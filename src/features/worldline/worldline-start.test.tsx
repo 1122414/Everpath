@@ -18,6 +18,8 @@ describe("Worldline start",()=>{
   it("shows actual Real Self and versioned rule provenance",()=>{
     render(<WorldlineStart templates={templates} customRules={[]} snapshots={snapshots}/>);
     expect(screen.getByText("真实档案 · 只读")).toBeVisible();
+    expect(screen.getByRole("heading",{name:"魔法文明中的你"})).toBeVisible();
+    expect(screen.queryByRole("heading",{name:"赛博都市中的你"})).not.toBeInTheDocument();
     expect(screen.getByRole("option",{name:/Profile v2/})).toBeVisible();
     expect(screen.getByRole("radio",{name:/魔法文明 · v1 · Everpath 官方/})).toBeChecked();
     expect(screen.getByText("擅长拆解复杂问题")).toBeVisible();
