@@ -25,12 +25,16 @@ export default async function NowPage() {
   const lifeRelations = await getLifeRelations().then((relations) => ({ relations, loadError: false })).catch(() => ({ relations: [], loadError: true }));
 
   return (
-    <div className="grid gap-10">
-      <CurrentSelf profile={snapshot.profile} />
-      <DigitalSelf profile={digitalSelf} beliefs={beliefs} lifeRelations={lifeRelations} />
-      <ActivePaths paths={snapshot.activePaths} />
-      <RecentChanges changes={snapshot.recentChanges} />
-      <WorldlinePreview />
+    <div className="grid gap-5 lg:grid-cols-12 lg:items-start">
+      <div className="grid gap-4 lg:col-span-4">
+        <CurrentSelf profile={snapshot.profile} />
+        <ActivePaths paths={snapshot.activePaths} />
+        <RecentChanges changes={snapshot.recentChanges} />
+        <WorldlinePreview />
+      </div>
+      <div className="min-w-0 rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--bg-surface)] p-5 shadow-[var(--shadow-card)] sm:p-6 lg:col-span-8">
+        <DigitalSelf profile={digitalSelf} beliefs={beliefs} lifeRelations={lifeRelations} />
+      </div>
     </div>
   );
 }

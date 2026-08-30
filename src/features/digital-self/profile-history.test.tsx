@@ -62,11 +62,14 @@ describe("ProfileHistory", () => {
     expect(screen.getByLabelText("选择历史版本")).toHaveValue(past.id);
     expect(screen.getByText("2026年8月1日")).toBeVisible();
     expect(screen.getByText("2026年8月29日")).toBeVisible();
+    expect(screen.getByText("版本原因：手工事实")).toBeVisible();
+    expect(screen.getByText("1 项变化")).toBeVisible();
     expect(screen.getByRole("heading", { name: "发生变化" })).toBeVisible();
     expect(screen.getByText("我偏好独自整理思路")).toBeVisible();
     expect(screen.getByText("我偏好先独自整理，再与他人讨论")).toBeVisible();
     expect(screen.getByText("来源已删除或不可用")).toBeVisible();
     expect(screen.queryByText("一年前的我")).not.toBeInTheDocument();
+    expect(screen.queryByText("这个时期没有此类变化。")).not.toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/score|percent|%|rank|radar/i);
   });
 

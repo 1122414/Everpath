@@ -6,6 +6,8 @@ import type { Path } from "@/features/paths/types";
 import { RecordComposer } from "@/features/records/record-composer";
 import type { LifeRecord } from "@/features/records/types";
 
+import { AppNavLinks } from "./app-nav-links";
+
 const navigation = [
   { href: "/now", label: "此刻" },
   { href: "/paths", label: "路径" },
@@ -30,11 +32,7 @@ export function AppNav({
           EVERPATH
         </Link>
         <nav aria-label="主导航" className="hidden items-center gap-1 md:flex">
-          {navigation.map((item) => (
-            <Link key={item.href} href={item.href} className="rounded-[var(--radius-control)] px-3 py-2 text-sm text-[var(--text-secondary)] hover:bg-[var(--brand-soft)] hover:text-[var(--text-primary)]">
-              {item.label}
-            </Link>
-          ))}
+          <AppNavLinks items={navigation} />
           <RecordComposer presentation="dialog" paths={paths} recentRecords={recentRecords} />
         </nav>
         <div className="md:hidden">
@@ -51,15 +49,7 @@ export function AppNav({
         aria-label="移动主导航"
         className="grid grid-cols-5 border-t border-[var(--border)] px-2 md:hidden"
       >
-        {navigation.map((item) => (
-          <Link
-            key={item.href}
-            href={item.href}
-            className="flex min-h-11 items-center justify-center rounded-[var(--radius-control)] px-1 text-xs font-semibold text-[var(--text-secondary)] hover:bg-[var(--brand-soft)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
-          >
-            {item.label}
-          </Link>
-        ))}
+        <AppNavLinks items={navigation} mobile />
       </nav>
     </header>
   );
