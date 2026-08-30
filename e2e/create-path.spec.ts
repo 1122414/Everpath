@@ -10,6 +10,7 @@ test("建立第一条路径：编辑阶段顺序并暂停", async ({ page }) => 
   await page.getByRole("button", { name: "创建账号" }).click();
   await page.getByLabel("昵称").fill("写作者");
   await page.getByRole("button", { name: "开始记录我的路" }).click();
+  await expect(page).toHaveURL(/\/now$/);
 
   await page.goto("/paths/new");
   await page.getByRole("button", { name: "直接手动建立" }).click();
@@ -30,7 +31,10 @@ test("建立第一条路径：编辑阶段顺序并暂停", async ({ page }) => 
   await expect(page.getByText("当前阶段：").locator("..")).toContainText("建立写作节奏");
   await expect(page.getByText(/\d+%/)).toHaveCount(0);
 
+  await page.getByText("管理", { exact: true }).click();
   await page.getByRole("button", { name: `暂停 ${pathTitle}` }).click();
+  await page.getByRole("button", { name: "暂停 1" }).click();
+  await page.getByText("管理", { exact: true }).click();
   await expect(page.getByRole("button", { name: `继续 ${pathTitle}` })).toBeVisible();
 });
 
@@ -44,6 +48,7 @@ test("AI 路径草案：编辑草案后创建 Path", async ({ page }) => {
   await page.getByRole("button", { name: "创建账号" }).click();
   await page.getByLabel("昵称").fill("草案编辑者");
   await page.getByRole("button", { name: "开始记录我的路" }).click();
+  await expect(page).toHaveURL(/\/now$/);
 
   await page.goto("/paths/new");
   await page
@@ -81,6 +86,7 @@ test("AI 路径草案：Provider 失败后不产生损坏数据并可手动创�
   await page.getByRole("button", { name: "创建账号" }).click();
   await page.getByLabel("昵称").fill("手动建径者");
   await page.getByRole("button", { name: "开始记录我的路" }).click();
+  await expect(page).toHaveURL(/\/now$/);
 
   await page.route("**/api/ai/path-draft", async (route) => {
     await route.fulfill({

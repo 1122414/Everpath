@@ -12,8 +12,10 @@ test("Worldline Lite：档案不足、成功推演、失败恢复与会话持久
   await page.getByRole("button", { name: "创建账号" }).click();
   await page.getByLabel("昵称").fill("世界线旅人");
   await page.getByRole("button", { name: "开始记录我的路" }).click();
+  await page.getByRole("heading", { level: 1, name: /你好/ }).waitFor();
 
   await page.goto("/worldline");
+  await page.getByRole("tab", { name: "短推演" }).click();
   await page.getByRole("button", { name: "开始短推演" }).click();
   await expect(
     page.getByText("先补充一条 Path、人生记录或“此刻的我”，再开始推演。", {
@@ -31,6 +33,7 @@ test("Worldline Lite：档案不足、成功推演、失败恢复与会话持久
   await page.getByRole("button", { name: "确认建立 Path" }).click();
 
   await page.goto("/worldline");
+  await page.getByRole("tab", { name: "短推演" }).click();
   await page.getByRole("group", { name: "选择一个预设世界" }).getByRole("radio", { name: /赛博都市/ }).check();
   await page.getByRole("button", { name: "开始短推演" }).click();
 
@@ -47,6 +50,7 @@ test("Worldline Lite：档案不足、成功推演、失败恢复与会话持久
     .textContent();
 
   await page.reload();
+  await page.getByRole("tab", { name: "短推演" }).click();
   await expect(page.getByText(role ?? "", { exact: true })).toBeVisible();
   await expect(page.getByTestId("worldline-real-references")).toContainText(pathTitle);
 

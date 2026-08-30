@@ -7,15 +7,15 @@ test("完整 Worldline：两套版本化规则、真实映射与跨快照对比"
   await prepareWorldlineProfile(page, "p4-rules-mapping");
   await launchWorldline(page, "符文学院之路", "魔法文明");
 
-  await expect(page.getByText("来源：我擅长把复杂问题拆成可执行步骤", { exact: true })).toBeVisible();
-  await expect(page.getByText("来源：我在时间紧张时容易仓促决定", { exact: true })).toBeVisible();
+  await expect(page.getByText("优势来源：我擅长把复杂问题拆成可执行步骤", { exact: true })).toBeVisible();
+  await expect(page.getByText("限制来源：我在时间紧张时容易仓促决定", { exact: true })).toBeVisible();
   await expect(page.getByText("资源紧张时：我在时间紧张时容易仓促决定", { exact: true })).toBeVisible();
 
   await page.goto("/now");
   await addProfileFact(page, "我开始持续记录每周复盘", "复盘节奏", "achievement");
   await page.goto("/worldline");
   await page.getByRole("button", { name: "开启新世界线" }).click();
-  await page.getByRole("group", { name: "选择版本化世界规则" }).getByRole("radio", { name: /赛博都市/ }).check();
+  await page.getByRole("group", { name: "选择世界" }).getByText("赛博都市", { exact: true }).click();
   const confirmations = page.getByRole("button", { name: /^确认映射：/ });
   const confirmationCount = await confirmations.count();
   for (let index = 0; index < confirmationCount; index += 1) await confirmations.nth(index).click();

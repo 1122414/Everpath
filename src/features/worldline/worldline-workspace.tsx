@@ -50,6 +50,7 @@ export function WorldlineWorkspace({
 }) {
   const [workspace, setWorkspace] = useState(data);
   const [starting, setStarting] = useState(data.worldlines.length === 0);
+  const [startMode, setStartMode] = useState<"full" | "lite">("full");
   const [worldlineId, setWorldlineId] = useState(data.worldlines[0]?.id ?? "");
   const worldline = workspace.worldlines.find((item) => item.id === worldlineId) ?? workspace.worldlines[0];
   const [branchId, setBranchId] = useState(worldline?.branches[0]?.id ?? "");
@@ -148,16 +149,30 @@ export function WorldlineWorkspace({
   if (starting) {
     return (
       <div className="grid gap-4">
-        <WorldlineStart templates={workspace.templates} customRules={workspace.customRules} snapshots={workspace.snapshots} />
-        {workspace.worldlines.length ? (
-          <Button variant="ghost" onClick={() => setStarting(false)}>返回现有世界线</Button>
-        ) : <WorldSelector initialSession={liteSession} />}
-        {workspace.worldlines.length ? (
-          <details className="rounded-[var(--radius-card)] border bg-white p-4">
-            <summary className="cursor-pointer text-sm font-semibold">Worldline Lite 短推演</summary>
-            <div className="mt-4"><WorldSelector initialSession={liteSession} /></div>
-          </details>
-        ) : null}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div role="tablist" aria-label="世界线模式" className="inline-flex rounded-[var(--radius-control)] border bg-white p-1">
+            {(["full", "lite"] as const).map((mode) => (
+              <button
+                key={mode}
+                type="button"
+                role="tab"
+                aria-selected={startMode === mode}
+                onClick={() => setStartMode(mode)}
+                className="min-h-9 rounded-[calc(var(--radius-control)-0.25rem)] px-4 text-sm font-semibold text-[var(--text-secondary)] aria-selected:bg-[var(--brand-primary)] aria-selected:text-white"
+              >
+                {mode === "full" ? "完整世界线" : "短推演"}
+              </button>
+            ))}
+          </div>
+          {workspace.worldlines.length ? (
+            <Button variant="ghost" onClick={() => setStarting(false)}>返回现有世界线</Button>
+          ) : null}
+        </div>
+        {startMode === "full" ? (
+          <WorldlineStart templates={workspace.templates} customRules={workspace.customRules} snapshots={workspace.snapshots} />
+        ) : (
+          <WorldSelector initialSession={liteSession} />
+        )}
       </div>
     );
   }
@@ -184,7 +199,7 @@ export function WorldlineWorkspace({
       </div>
 
       <div className="grid min-h-0 gap-5 lg:grid-cols-12 lg:items-start">
-        <main className="grid content-start gap-4 lg:col-span-7 lg:max-h-[calc(100dvh-14rem)] lg:overflow-y-auto lg:pr-2">
+        <main className="grid content-start gap-4 lg:col-span-7 lg:h-[calc(100dvh-17rem)] lg:overflow-y-auto lg:pr-2">
           <section className="rounded-[var(--radius-card)] border border-[var(--violet-200)] bg-[var(--violet-100)] p-5">
             <p className="text-xs font-semibold text-[var(--violet-600)]">虚构叙事 · 不写回现实</p>
             <h2 className="mt-1 text-xl font-semibold">这轮发生了什么</h2>
@@ -207,7 +222,7 @@ export function WorldlineWorkspace({
           {left && right ? <WorldlineComparisonPanel left={left} right={right} /> : null}
         </main>
 
-        <aside className="grid content-start gap-4 lg:col-span-5 lg:max-h-[calc(100dvh-14rem)] lg:overflow-y-auto lg:pr-2">
+        <aside className="grid content-start gap-4 lg:col-span-5 lg:h-[calc(100dvh-17rem)] lg:overflow-y-auto lg:pr-2">
           <section className="rounded-[var(--radius-card)] border bg-white p-4">
             <div className="flex items-start justify-between gap-3">
               <div>
@@ -243,10 +258,6 @@ export function WorldlineWorkspace({
         </aside>
       </div>
 
-      <details className="rounded-[var(--radius-card)] border bg-white p-4">
-        <summary className="cursor-pointer text-sm font-semibold">Worldline Lite 短推演</summary>
-        <div className="mt-4"><WorldSelector initialSession={liteSession} /></div>
-      </details>
     </div>
   );
 }

@@ -12,6 +12,7 @@ test("足迹与进境：用真实证据进入下一阶段并保留历史", async
   await page.getByRole("button", { name: "创建账号" }).click();
   await page.getByLabel("昵称").fill("练习者");
   await page.getByRole("button", { name: "开始记录我的路" }).click();
+  await expect(page).toHaveURL(/\/now$/);
 
   await page.goto("/paths/new");
   await page.getByRole("button", { name: "直接手动建立" }).click();

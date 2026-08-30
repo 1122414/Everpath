@@ -11,6 +11,7 @@ test("官方 Path 模板：编辑吉他路线并保留来源版本", async ({ pa
   await page.getByRole("button", { name: "创建账号" }).click();
   await page.getByLabel("昵称").fill("模板实践者");
   await page.getByRole("button", { name: "开始记录我的路" }).click();
+  await expect(page).toHaveURL(/\/now$/);
 
   await page.goto("/paths/new");
   await expect(page.getByRole("heading", { name: "三套官方 Path 模板" })).toBeVisible();
@@ -27,7 +28,7 @@ test("官方 Path 模板：编辑吉他路线并保留来源版本", async ({ pa
 
   await expect(page).toHaveURL(/\/paths$/);
   await expect(page.getByRole("heading", { name: pathTitle })).toBeVisible();
-  await expect(page.getByText("Everpath 官方模板 · v1")).toBeVisible();
+  await expect(page.getByText("官方模板 v1")).toBeVisible();
   await expect(page.getByText("当前阶段：").locator("..")).toContainText(firstStage);
 
   await page.getByRole("heading", { name: pathTitle }).getByRole("link").click();

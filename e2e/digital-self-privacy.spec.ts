@@ -4,7 +4,7 @@ import { signUpForDigitalSelf } from "./digital-self-helpers";
 test("P3-E2E-06/P3-SEC-01 窄屏无横向溢出且键盘焦点可见", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await signUpForDigitalSelf(page, "p3-private-responsive");
-  await expect(page.getByLabel("Digital Self", { exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "理解现在，也保留过去" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.keyboard.press("Tab");
   expect(await page.evaluate(() => document.activeElement?.tagName)).not.toBe("BODY");

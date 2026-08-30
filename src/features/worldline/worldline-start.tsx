@@ -130,7 +130,7 @@ export function WorldlineStart({
         <h2 id="worldline-start-heading" className="mt-1 text-xl font-semibold">选择世界，审核现实映射</h2>
       </div>
       <div className="grid min-h-0 gap-5 lg:grid-cols-12 lg:items-start">
-        <div className="grid content-start gap-4 rounded-[var(--radius-card)] border border-[var(--violet-200)] bg-[var(--violet-100)] p-5 lg:col-span-5 lg:max-h-[calc(100dvh-13rem)] lg:overflow-y-auto">
+        <div className="grid content-start gap-4 rounded-[var(--radius-card)] border border-[var(--violet-200)] bg-[var(--violet-100)] p-5 lg:col-span-5 lg:h-[calc(100dvh-20.5rem)] lg:overflow-y-auto">
           <label className="grid gap-2 text-sm font-semibold">
             选择 Real Self 版本
             <select value={snapshotId} onChange={(event) => chooseSnapshot(event.target.value)} className="min-h-11 rounded-[var(--radius-control)] border bg-white px-3">
@@ -201,7 +201,7 @@ export function WorldlineStart({
           <Button size="lg" loading={loading} disabled={!ready} onClick={launch}>开启 Worldline</Button>
         </div>
 
-        <div className="min-w-0 rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--bg-surface)] p-5 shadow-[var(--shadow-card)] lg:col-span-7 lg:max-h-[calc(100dvh-13rem)] lg:overflow-y-auto">
+        <div className="min-w-0 rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--bg-surface)] p-5 shadow-[var(--shadow-card)] lg:col-span-7 lg:h-[calc(100dvh-20.5rem)] lg:overflow-y-auto">
           {selected && snapshot ? <MappingReview mappings={mappings} onChange={setMappings} /> : null}
         </div>
       </div>

@@ -16,11 +16,13 @@ export function PathCard({ path }: { path: Path }) {
           <Tag status="success">{PATH_TYPE_LABELS[path.type]}</Tag>
           {path.templateKey && path.templateVersion ? <span className="text-xs text-[var(--text-secondary)]">官方模板 v{path.templateVersion}</span> : null}
         </div>
-        <h3 className="mt-2 truncate text-lg font-semibold">{path.title}</h3>
+        <h3 className="mt-2 truncate text-lg font-semibold">
+          <Link href={`/paths/${path.id}`} className="hover:text-[var(--brand-primary)] hover:underline">{path.title}</Link>
+        </h3>
         <p className="mt-1 truncate text-sm text-[var(--text-secondary)]">{path.goal}</p>
       </div>
       <div>
-        <p className="text-xs font-semibold text-[var(--text-secondary)]">当前阶段</p>
+        <p className="text-xs font-semibold text-[var(--text-secondary)]">当前阶段：</p>
         <p className="mt-1 truncate text-sm font-semibold">{currentStage?.title ?? "尚未设置"}</p>
       </div>
       <div className="flex items-center gap-2 md:justify-end">

@@ -10,6 +10,7 @@ test("路线调整：重复阻力可拒绝不改路线，也可接受并保留�
   await page.getByRole("button", { name: "创建账号" }).click();
   await page.getByLabel("昵称").fill("路线实践者");
   await page.getByRole("button", { name: "开始记录我的路" }).click();
+  await expect(page).toHaveURL(/\/now$/);
 
   await page.goto("/paths/new");
   await page.getByRole("button", { name: "直接手动建立" }).click();

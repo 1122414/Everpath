@@ -10,7 +10,7 @@ export async function prepareWorldlineProfile(page: Page, prefix: string) {
 
 export async function launchWorldline(page: Page, title: string, template: "魔法文明" | "赛博都市" | "中世纪城邦" = "魔法文明") {
   await page.goto("/worldline");
-  await page.getByRole("group", { name: "选择版本化世界规则" }).getByRole("radio", { name: new RegExp(template) }).check();
+  await page.getByRole("group", { name: "选择世界" }).getByText(template, { exact: true }).click();
   const confirmations = page.getByRole("button", { name: /^确认映射：/ });
   const confirmationCount = await confirmations.count();
   for (let index = 0; index < confirmationCount; index += 1) await confirmations.nth(index).click();

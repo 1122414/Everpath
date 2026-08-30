@@ -112,7 +112,7 @@ export function PlatformWorkspace({
             );
           })}
         </nav>
-        <div className="min-w-0 rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--bg-surface)] p-5 shadow-[var(--shadow-card)] sm:p-6 lg:max-h-[calc(100dvh-12rem)] lg:overflow-y-auto">
+        <div className="min-w-0 rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--bg-surface)] p-5 shadow-[var(--shadow-card)] sm:p-6 lg:max-h-[calc(100dvh-13rem)] lg:overflow-y-auto">
           {panel}
         </div>
       </div>

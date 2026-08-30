@@ -29,6 +29,7 @@ test("全局记录：创建五类记录并关联零到多条 Path", async ({ pag
   await page.getByRole("button", { name: "创建账号" }).click();
   await page.getByLabel("昵称").fill("记录者");
   await page.getByRole("button", { name: "开始记录我的路" }).click();
+  await expect(page).toHaveURL(/\/now$/);
   await createPath(page, pathA);
   await createPath(page, pathB);
 
