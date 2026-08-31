@@ -40,11 +40,11 @@ export function AppNav({
           <RecordComposer presentation="drawer" paths={paths} recentRecords={recentRecords} />
         </div>
         <SettingsLink />
-        <span className="grid size-9 place-items-center rounded-full bg-[var(--brand-soft)] text-sm font-semibold text-[var(--brand-primary)]" aria-label={`当前用户：${profileName}`}>
+        <span className="hidden size-9 place-items-center rounded-full bg-[var(--brand-soft)] text-sm font-semibold text-[var(--brand-primary)] sm:grid" aria-label={`当前用户：${profileName}`}>
           {profileName.slice(0, 1)}
         </span>
         <form action={signOut}>
-          <Button type="submit" variant="ghost" size="sm">退出</Button>
+          <Button type="submit" variant="ghost" size="sm" className="whitespace-nowrap">退出</Button>
         </form>
       </div>
       <nav

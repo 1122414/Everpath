@@ -147,7 +147,7 @@ function ComposerForm({
 
 export function RecordComposer(props: RecordComposerProps) {
   const [open, setOpen] = useState(false);
-  const trigger = <Button>+ 记录</Button>;
+  const trigger = <Button className="whitespace-nowrap">+ 记录</Button>;
   const form = (
     <ComposerForm
       paths={props.paths}
