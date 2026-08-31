@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createAiProvider } from "@/features/ai";
 import { AiProviderTimeoutError } from "@/features/ai/provider";
+import { createAiProviderForUser } from "@/features/ai/user-provider";
 import { getRoutePlanContext } from "@/features/companion/context";
 import { createServerClient } from "@/lib/supabase/server";
 
@@ -9,10 +9,9 @@ import { POST } from "./route";
 
 vi.mock("@/lib/supabase/server", () => ({ createServerClient: vi.fn() }));
 vi.mock("@/features/companion/context", () => ({ getRoutePlanContext: vi.fn() }));
-vi.mock("@/features/ai", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@/features/ai")>();
-  return { ...actual, createAiProvider: vi.fn() };
-});
+vi.mock("@/features/ai/user-provider", () => ({
+  createAiProviderForUser: vi.fn(),
+}));
 
 const user = { id: "90000000-0000-4000-8000-000000000001" };
 const pathId = "91000000-0000-4000-8000-000000000001";
@@ -99,7 +98,7 @@ describe("POST /api/ai/route-plan", () => {
 
     expect(response.status).toBe(401);
     expect(getRoutePlanContext).not.toHaveBeenCalled();
-    expect(createAiProvider).not.toHaveBeenCalled();
+    expect(createAiProviderForUser).not.toHaveBeenCalled();
   });
 
   it("拒绝越界规划输入且不读取 Path", async () => {
@@ -109,7 +108,7 @@ describe("POST /api/ai/route-plan", () => {
 
     expect(response.status).toBe(400);
     expect(getRoutePlanContext).not.toHaveBeenCalled();
-    expect(createAiProvider).not.toHaveBeenCalled();
+    expect(createAiProviderForUser).not.toHaveBeenCalled();
   });
 
   it("Path 不可见时返回信息不足且不调用 Provider", async () => {
@@ -118,12 +117,12 @@ describe("POST /api/ai/route-plan", () => {
     const response = await POST(request({ pathId, context: planningContext }));
 
     expect(response.status).toBe(422);
-    expect(createAiProvider).not.toHaveBeenCalled();
+    expect(createAiProviderForUser).not.toHaveBeenCalled();
   });
 
   it("只发送当前 Path 和最多六条 Trace，返回 Draft 且不写数据库", async () => {
     const generateRoutePlan = vi.fn().mockResolvedValue(draft);
-    vi.mocked(createAiProvider).mockReturnValue({
+    vi.mocked(createAiProviderForUser).mockResolvedValue({
       status: "ready",
       provider: { generateRoutePlan } as never,
     });
@@ -160,15 +159,15 @@ describe("POST /api/ai/route-plan", () => {
   });
 
   it("把 Provider 不可用、超时和非法输出映射为可恢复错误", async () => {
-    vi.mocked(createAiProvider)
-      .mockReturnValueOnce({ status: "unavailable", reason: "missing_api_key" })
-      .mockReturnValueOnce({
+    vi.mocked(createAiProviderForUser)
+      .mockResolvedValueOnce({ status: "unavailable", reason: "missing_api_key" })
+      .mockResolvedValueOnce({
         status: "ready",
         provider: {
           generateRoutePlan: vi.fn().mockRejectedValue(new AiProviderTimeoutError()),
         } as never,
       })
-      .mockReturnValueOnce({
+      .mockResolvedValueOnce({
         status: "ready",
         provider: {
           generateRoutePlan: vi.fn().mockResolvedValue({

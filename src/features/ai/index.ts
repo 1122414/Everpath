@@ -9,7 +9,9 @@ export type AiProviderAvailability =
       reason:
         | "missing_api_key"
         | "fake_provider_forbidden"
-        | "sensitive_context_disabled";
+        | "sensitive_context_disabled"
+        | "personal_credential_unavailable"
+        | "credential_decryption_failed";
     };
 
 export function createAiProvider(

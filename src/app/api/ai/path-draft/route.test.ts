@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createAiProvider } from "@/features/ai";
 import { AiProviderTimeoutError } from "@/features/ai/provider";
+import { createAiProviderForUser } from "@/features/ai/user-provider";
 import { createServerClient } from "@/lib/supabase/server";
 
 import { POST } from "./route";
@@ -10,9 +10,8 @@ vi.mock("@/lib/supabase/server", () => ({
   createServerClient: vi.fn(),
 }));
 
-vi.mock("@/features/ai", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@/features/ai")>();
-  return { ...actual, createAiProvider: vi.fn() };
+vi.mock("@/features/ai/user-provider", () => {
+  return { createAiProviderForUser: vi.fn() };
 });
 
 const validDraft = {
@@ -75,7 +74,7 @@ describe("POST /api/ai/path-draft", () => {
     await expect(response.json()).resolves.toEqual({
       error: { code: "UNAUTHORIZED", message: "请先登录后再生成 Path 草案。" },
     });
-    expect(createAiProvider).not.toHaveBeenCalled();
+    expect(createAiProviderForUser).not.toHaveBeenCalled();
   });
 
   it("对非法输入返回字段错误且不调用 Provider", async () => {
@@ -91,7 +90,7 @@ describe("POST /api/ai/path-draft", () => {
     expect(body.error.code).toBe("INVALID_INPUT");
     expect(body.error.fieldErrors.goal).toBeDefined();
     expect(body.error.fieldErrors.currentLevel).toBeDefined();
-    expect(createAiProvider).not.toHaveBeenCalled();
+    expect(createAiProviderForUser).not.toHaveBeenCalled();
     expect(client.from).not.toHaveBeenCalled();
     expect(client.rpc).not.toHaveBeenCalled();
   });
@@ -100,7 +99,7 @@ describe("POST /api/ai/path-draft", () => {
     const client = authenticatedClient();
     const generatePathDraft = vi.fn().mockResolvedValue(validDraft);
     vi.mocked(createServerClient).mockResolvedValue(client as never);
-    vi.mocked(createAiProvider).mockReturnValue({
+    vi.mocked(createAiProviderForUser).mockResolvedValue({
       status: "ready",
       provider: { generatePathDraft } as never,
     });
@@ -115,6 +114,10 @@ describe("POST /api/ai/path-draft", () => {
     );
 
     expect(response.status).toBe(200);
+    expect(createAiProviderForUser).toHaveBeenCalledWith({
+      userId: "user-1",
+      supabase: client,
+    });
     await expect(response.json()).resolves.toEqual({
       draft: {
         title: "稳定写作",
@@ -148,7 +151,7 @@ describe("POST /api/ai/path-draft", () => {
 
   it("把 Provider 超时映射为可恢复的 504", async () => {
     vi.mocked(createServerClient).mockResolvedValue(authenticatedClient() as never);
-    vi.mocked(createAiProvider).mockReturnValue({
+    vi.mocked(createAiProviderForUser).mockResolvedValue({
       status: "ready",
       provider: {
         generatePathDraft: vi.fn().mockRejectedValue(new AiProviderTimeoutError()),
@@ -169,7 +172,7 @@ describe("POST /api/ai/path-draft", () => {
   it("拒绝非法 Provider 输出，不暴露原始错误且不写数据库", async () => {
     const client = authenticatedClient();
     vi.mocked(createServerClient).mockResolvedValue(client as never);
-    vi.mocked(createAiProvider).mockReturnValue({
+    vi.mocked(createAiProviderForUser).mockResolvedValue({
       status: "ready",
       provider: {
         generatePathDraft: vi.fn().mockResolvedValue({

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createAiProvider } from "@/features/ai";
 import { AiProviderTimeoutError } from "@/features/ai/provider";
+import { createAiProviderForUser } from "@/features/ai/user-provider";
 import { getRoutePlanContext } from "@/features/companion/context";
 import { saveSuggestionSession } from "@/features/companion/queries";
 import { createServerClient } from "@/lib/supabase/server";
@@ -11,10 +11,9 @@ import { POST } from "./route";
 vi.mock("@/lib/supabase/server", () => ({ createServerClient: vi.fn() }));
 vi.mock("@/features/companion/context", () => ({ getRoutePlanContext: vi.fn() }));
 vi.mock("@/features/companion/queries", () => ({ saveSuggestionSession: vi.fn() }));
-vi.mock("@/features/ai", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@/features/ai")>();
-  return { ...actual, createAiProvider: vi.fn() };
-});
+vi.mock("@/features/ai/user-provider", () => ({
+  createAiProviderForUser: vi.fn(),
+}));
 
 const user = { id: "a0000000-0000-4000-8000-000000000001" };
 const pathId = "a1000000-0000-4000-8000-000000000001";
@@ -90,12 +89,12 @@ describe("POST /api/ai/next-actions", () => {
     expect(unauthorized.status).toBe(401);
     expect(invalid.status).toBe(400);
     expect(getRoutePlanContext).not.toHaveBeenCalled();
-    expect(createAiProvider).not.toHaveBeenCalled();
+    expect(createAiProviderForUser).not.toHaveBeenCalled();
   });
 
   it("只向 Provider 发送当前阶段和最多五条足迹，验证后映射真实证据 ID 并持久化", async () => {
     const generateNextActions = vi.fn().mockResolvedValue(result);
-    vi.mocked(createAiProvider).mockReturnValue({
+    vi.mocked(createAiProviderForUser).mockResolvedValue({
       status: "ready",
       provider: { generateNextActions } as never,
     });
@@ -134,7 +133,7 @@ describe("POST /api/ai/next-actions", () => {
       usedTraceIndexes: [],
       actions: [result.actions[0]],
     };
-    vi.mocked(createAiProvider).mockReturnValue({
+    vi.mocked(createAiProviderForUser).mockResolvedValue({
       status: "ready",
       provider: { generateNextActions: vi.fn().mockResolvedValue(noTraceResult) } as never,
     });
@@ -152,9 +151,9 @@ describe("POST /api/ai/next-actions", () => {
     const missing = await POST(request({ pathId, availableMinutes: 45 }));
 
     vi.mocked(getRoutePlanContext).mockResolvedValue(context);
-    vi.mocked(createAiProvider)
-      .mockReturnValueOnce({ status: "unavailable", reason: "missing_api_key" })
-      .mockReturnValueOnce({
+    vi.mocked(createAiProviderForUser)
+      .mockResolvedValueOnce({ status: "unavailable", reason: "missing_api_key" })
+      .mockResolvedValueOnce({
         status: "ready",
         provider: {
           generateNextActions: vi.fn().mockRejectedValue(new AiProviderTimeoutError()),
@@ -169,8 +168,8 @@ describe("POST /api/ai/next-actions", () => {
   });
 
   it("Provider 非法输出不会持久化，合法输出持久化失败时明确返回 503", async () => {
-    vi.mocked(createAiProvider)
-      .mockReturnValueOnce({
+    vi.mocked(createAiProviderForUser)
+      .mockResolvedValueOnce({
         status: "ready",
         provider: {
           generateNextActions: vi.fn().mockResolvedValue({
@@ -179,7 +178,7 @@ describe("POST /api/ai/next-actions", () => {
           }),
         } as never,
       })
-      .mockReturnValueOnce({
+      .mockResolvedValueOnce({
         status: "ready",
         provider: { generateNextActions: vi.fn().mockResolvedValue(result) } as never,
       });
