@@ -3,8 +3,8 @@ import { ZodError } from "zod";
 import {
   AiProviderOutputError,
   AiProviderTimeoutError,
-  createAiProvider,
 } from "@/features/ai";
+import { createAiProviderForUser } from "@/features/ai/user-provider";
 import {
   getWorldlineContext,
   saveWorldlineSession,
@@ -58,7 +58,10 @@ export async function POST(request: Request) {
     );
   }
 
-  const availability = createAiProvider();
+  const availability = await createAiProviderForUser({
+    userId: user.id,
+    supabase,
+  });
   if (availability.status === "unavailable") {
     return errorResponse(503, "AI_UNAVAILABLE", "Worldline 暂时不可用，请稍后重试。");
   }

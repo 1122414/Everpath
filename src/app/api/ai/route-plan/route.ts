@@ -3,8 +3,8 @@ import { ZodError } from "zod";
 import {
   AiProviderOutputError,
   AiProviderTimeoutError,
-  createAiProvider,
 } from "@/features/ai";
+import { createAiProviderForUser } from "@/features/ai/user-provider";
 import { getRoutePlanContext } from "@/features/companion/context";
 import {
   routePlanDraftSchema,
@@ -67,7 +67,10 @@ export async function POST(request: Request) {
     );
   }
 
-  const availability = createAiProvider();
+  const availability = await createAiProviderForUser({
+    userId: user.id,
+    supabase,
+  });
   if (availability.status === "unavailable") {
     return errorResponse(
       503,

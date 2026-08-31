@@ -89,6 +89,7 @@ test("键盘核心流程：注册、建立 Path、记录足迹并主动进境", 
   await page.keyboard.type("键盘行路人");
   await tabTo(page, page.getByRole("button", { name: "开始记录我的路" }));
   await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/now$/);
 
   await expect(page).toHaveURL(/\/now$/);
   const pathsLink = page
@@ -98,7 +99,7 @@ test("键盘核心流程：注册、建立 Path、记录足迹并主动进境", 
   await page.keyboard.press("Enter");
 
   await expect(page).toHaveURL(/\/paths$/);
-  await tabTo(page, page.getByRole("link", { name: "新建 Path" }));
+  await tabTo(page, page.getByRole("link", { name: /新建 Path|建立第一条路径/ }));
   await page.keyboard.press("Enter");
 
   await expect(page).toHaveURL(/\/paths\/new$/);
@@ -186,6 +187,7 @@ for (const viewport of viewports) {
     await page.getByRole("button", { name: "创建账号" }).click();
     await page.getByLabel("昵称").fill(`响应式${viewport.name}`);
     await page.getByRole("button", { name: "开始记录我的路" }).click();
+    await expect(page).toHaveURL(/\/now$/);
 
     await page.goto("/paths/new");
     await page.getByRole("button", { name: "直接手动建立" }).click();

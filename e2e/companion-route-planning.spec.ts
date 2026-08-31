@@ -31,6 +31,7 @@ test("AI 路线规划：三个领域生成不同草案，编辑确认后保留�
   await page.getByRole("button", { name: "创建账号" }).click();
   await page.getByLabel("昵称").fill("路线规划者");
   await page.getByRole("button", { name: "开始记录我的路" }).click();
+  await expect(page).toHaveURL(/\/now$/);
 
   await createAndOpenPath(page, "吉他演奏之径", "完整演奏三首歌");
   await generateRouteDraft(page);

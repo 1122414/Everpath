@@ -45,6 +45,7 @@ for (const viewport of viewports) {
     await page.getByRole("button", { name: "创建账号" }).click();
     await page.getByLabel("昵称").fill(`伴行${viewport.name}`);
     await page.getByRole("button", { name: "开始记录我的路" }).click();
+    await expect(page).toHaveURL(/\/now$/);
 
     await page.goto("/paths/new");
     await page.getByRole("button", { name: "直接手动建立" }).click();

@@ -13,6 +13,7 @@ test("此刻的我：空状态与真实变化聚合", async ({ page }) => {
   await page.getByRole("button", { name: "创建账号" }).click();
   await page.getByLabel("昵称").fill("此刻记录者");
   await page.getByRole("button", { name: "开始记录我的路" }).click();
+  await expect(page).toHaveURL(/\/now$/);
 
   await expect(page.getByText("还没有正在走的 Path")).toBeVisible();
   await expect(page.getByText("最近还没有留下变化。")).toBeVisible();
@@ -39,10 +40,10 @@ test("此刻的我：空状态与真实变化聚合", async ({ page }) => {
 
   await expect(page.getByRole("heading", { name: pathTitle })).toBeVisible();
   await expect(page.getByText("当前阶段：稳定行动")).toBeVisible();
-  await expect(page.getByText(new RegExp(reason))).toBeVisible();
-  await expect(
-    page.getByLabel("最近发生在我身上的变化").getByText(belief, { exact: true }),
-  ).toBeVisible();
+  const recentChanges = page.getByRole("region", { name: "最近变化" });
+  await expect(recentChanges.getByRole("listitem")).toHaveCount(2);
+  const recentText = await recentChanges.innerText();
+  expect([trace, reason, belief].filter((change) => recentText.includes(change))).toHaveLength(2);
   await expect(page.getByText(/Demo/i)).toHaveCount(0);
   await expect(page.getByText(/\d+%/)).toHaveCount(0);
 });

@@ -1,5 +1,9 @@
 import { defineConfig, devices } from "@playwright/test";
 
+const browserChannel = process.env.PLAYWRIGHT_CHANNEL === "chrome" ? "chrome" : undefined;
+const testPort = process.env.PLAYWRIGHT_PORT ?? "3000";
+const baseURL = `http://localhost:${testPort}`;
+
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
@@ -10,18 +14,18 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   reporter: process.env.CI ? "github" : "list",
   use: {
-    baseURL: "http://localhost:3000",
+    baseURL,
     trace: "on-first-retry",
   },
   projects: [
     {
       name: "chromium",
-      use: { ...devices["Desktop Chrome"] },
+      use: { ...devices["Desktop Chrome"], ...(browserChannel ? { channel: browserChannel } : {}) },
     },
   ],
   webServer: {
-    command: "pnpm dev --webpack",
-    url: "http://localhost:3000",
+    command: `pnpm dev --webpack --port ${testPort}`,
+    url: baseURL,
     reuseExistingServer: !process.env.CI,
     env: {
       ...process.env,

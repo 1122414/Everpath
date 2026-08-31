@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createAiProvider } from "@/features/ai";
 import { AiProviderTimeoutError } from "@/features/ai/provider";
+import { createAiProviderForUser } from "@/features/ai/user-provider";
 import {
   getWorldlineContext,
   saveWorldlineSession,
@@ -15,10 +15,9 @@ vi.mock("@/features/worldline/queries", () => ({
   getWorldlineContext: vi.fn(),
   saveWorldlineSession: vi.fn(),
 }));
-vi.mock("@/features/ai", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@/features/ai")>();
-  return { ...actual, createAiProvider: vi.fn() };
-});
+vi.mock("@/features/ai/user-provider", () => ({
+  createAiProviderForUser: vi.fn(),
+}));
 
 const user = { id: "80000000-0000-4000-8000-000000000001" };
 const context = {
@@ -101,7 +100,7 @@ describe("POST /api/ai/worldline-lite", () => {
 
     expect(response.status).toBe(401);
     expect(getWorldlineContext).not.toHaveBeenCalled();
-    expect(createAiProvider).not.toHaveBeenCalled();
+    expect(createAiProviderForUser).not.toHaveBeenCalled();
   });
 
   it("拒绝非预设世界", async () => {
@@ -127,14 +126,14 @@ describe("POST /api/ai/worldline-lite", () => {
         message: "先补充一条 Path、人生记录或“此刻的我”，再开始推演。",
       },
     });
-    expect(createAiProvider).not.toHaveBeenCalled();
+    expect(createAiProviderForUser).not.toHaveBeenCalled();
     expect(saveWorldlineSession).not.toHaveBeenCalled();
   });
 
   it("只向 Provider 发送有界上下文，并用真实来源替换模型摘要后保存", async () => {
     const generateWorldlineLite = vi.fn().mockResolvedValue(providerResult);
     vi.mocked(getWorldlineContext).mockResolvedValue(context);
-    vi.mocked(createAiProvider).mockReturnValue({
+    vi.mocked(createAiProviderForUser).mockResolvedValue({
       status: "ready",
       provider: { generateWorldlineLite } as never,
     });
@@ -176,8 +175,8 @@ describe("POST /api/ai/worldline-lite", () => {
 
   it("Provider 超时或返回越界引用时不保存半成品会话", async () => {
     vi.mocked(getWorldlineContext).mockResolvedValue(context);
-    vi.mocked(createAiProvider)
-      .mockReturnValueOnce({
+    vi.mocked(createAiProviderForUser)
+      .mockResolvedValueOnce({
         status: "ready",
         provider: {
           generateWorldlineLite: vi
@@ -185,7 +184,7 @@ describe("POST /api/ai/worldline-lite", () => {
             .mockRejectedValue(new AiProviderTimeoutError()),
         } as never,
       })
-      .mockReturnValueOnce({
+      .mockResolvedValueOnce({
         status: "ready",
         provider: {
           generateWorldlineLite: vi.fn().mockResolvedValue({
@@ -207,7 +206,7 @@ describe("POST /api/ai/worldline-lite", () => {
 
   it("会话保存失败时返回可恢复错误", async () => {
     vi.mocked(getWorldlineContext).mockResolvedValue(context);
-    vi.mocked(createAiProvider).mockReturnValue({
+    vi.mocked(createAiProviderForUser).mockResolvedValue({
       status: "ready",
       provider: {
         generateWorldlineLite: vi.fn().mockResolvedValue(providerResult),

@@ -11,6 +11,7 @@ test("下一步行动：按时间调整密度并把真实行动保存为足迹",
   await page.getByRole("button", { name: "创建账号" }).click();
   await page.getByLabel("昵称").fill("行动实践者");
   await page.getByRole("button", { name: "开始记录我的路" }).click();
+  await expect(page).toHaveURL(/\/now$/);
 
   await page.goto("/paths/new");
   await page.getByRole("button", { name: "直接手动建立" }).click();

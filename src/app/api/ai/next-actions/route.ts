@@ -3,8 +3,8 @@ import { ZodError } from "zod";
 import {
   AiProviderOutputError,
   AiProviderTimeoutError,
-  createAiProvider,
 } from "@/features/ai";
+import { createAiProviderForUser } from "@/features/ai/user-provider";
 import { getRoutePlanContext } from "@/features/companion/context";
 import { saveSuggestionSession } from "@/features/companion/queries";
 import {
@@ -74,7 +74,10 @@ export async function POST(request: Request) {
     availableMinutes: parsed.data.availableMinutes,
     recentTraces: recentTraces.map(({ content, happenedAt }) => ({ content, happenedAt })),
   });
-  const availability = createAiProvider();
+  const availability = await createAiProviderForUser({
+    userId: user.id,
+    supabase,
+  });
   if (availability.status === "unavailable") {
     return errorResponse(503, "AI_UNAVAILABLE", "下一步建议暂时不可用，请稍后重试。");
   }

@@ -74,6 +74,14 @@ AI 有三种本地状态：
 - 设置 `AI_PROVIDER=fake`：在开发和 E2E 中使用确定性 Fake Provider。
 - 两者都不设置：认证、Path、记录等手动核心功能仍可用，AI 入口会返回明确的不可用状态。
 
+如需让登录用户在网页中独立保存个人 OpenAI API Key，还要为服务器配置一次加密主密钥：
+
+```bash
+node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"
+```
+
+将生成值写入 `.env.local` 的 `USER_API_KEY_ENCRYPTION_KEY`。该值必须在同一部署的所有实例间保持一致；丢失后已保存的个人 Key 无法解密。不要使用 `NEXT_PUBLIC_` 前缀，也不要提交或记录该值。
+
 生产环境禁止使用 Fake Provider。
 
 ### 4. 应用全部数据库迁移

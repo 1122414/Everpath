@@ -21,6 +21,7 @@ test("人生时间轴：稳定排序并按类型筛选", async ({ page }) => {
   await page.getByRole("button", { name: "创建账号" }).click();
   await page.getByLabel("昵称").fill("时间记录者");
   await page.getByRole("button", { name: "开始记录我的路" }).click();
+  await expect(page).toHaveURL(/\/now$/);
 
   await addRecord(page, "milestone", milestone, "2025-12-31");
   await addRecord(page, "belief", belief, "2026-01-02");
@@ -28,9 +29,9 @@ test("人生时间轴：稳定排序并按类型筛选", async ({ page }) => {
   await addRecord(page, "achievement", achievement, "2025-11-01");
 
   await page.goto("/life");
-  await expect(page.getByText("2026")).toBeVisible();
-  await expect(page.getByText("2025")).toBeVisible();
-  const items = page.locator("ol article p.mt-2");
+  await expect(page.getByRole("heading", { name: "2026", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "2025", exact: true })).toBeVisible();
+  const items = page.locator("ol article");
   await expect(items.nth(0)).toContainText(belief);
   await expect(items.nth(1)).toContainText(correction);
 

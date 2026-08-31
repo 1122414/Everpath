@@ -11,6 +11,7 @@ test("阶段资源：只展示白名单资源且失败不阻断 Path 操作", as
   await page.getByRole("button", { name: "创建账号" }).click();
   await page.getByLabel("昵称").fill("资源实践者");
   await page.getByRole("button", { name: "开始记录我的路" }).click();
+  await expect(page).toHaveURL(/\/now$/);
 
   await page.goto("/paths/new");
   await page.getByRole("button", { name: "直接手动建立" }).click();
