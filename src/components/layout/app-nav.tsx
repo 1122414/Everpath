@@ -7,6 +7,7 @@ import { RecordComposer } from "@/features/records/record-composer";
 import type { LifeRecord } from "@/features/records/types";
 
 import { AppNavLinks } from "./app-nav-links";
+import { SettingsLink } from "./settings-link";
 
 const navigation = [
   { href: "/now", label: "此刻" },
@@ -38,6 +39,7 @@ export function AppNav({
         <div className="md:hidden">
           <RecordComposer presentation="drawer" paths={paths} recentRecords={recentRecords} />
         </div>
+        <SettingsLink />
         <span className="grid size-9 place-items-center rounded-full bg-[var(--brand-soft)] text-sm font-semibold text-[var(--brand-primary)]" aria-label={`当前用户：${profileName}`}>
           {profileName.slice(0, 1)}
         </span>
