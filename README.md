@@ -37,7 +37,29 @@ Phase 1–5 的本地 MVP 已完成并通过发布验收：
 | 测试 | Vitest、Testing Library、Playwright、pgTAP |
 | 工程 | Node.js 24.16、pnpm 11.5、ESLint、GitHub Actions |
 
-## 本地启动
+## 本机应用连接远程 Supabase（无需 Docker）
+
+使用 Node.js `24.16.x` 和 pnpm `11.5.x`。远程 Supabase 项目需已应用本仓库的数据库迁移。
+
+在本机 `.env.local` 中配置以下两项；已有文件时仅更新对应值，保留其他配置：
+
+```dotenv
+NEXT_PUBLIC_SUPABASE_URL=https://<项目 ID>.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=<该项目的公开 publishable key 或 anon key>
+```
+
+变量名沿用 `NEXT_PUBLIC_SUPABASE_ANON_KEY`，也可填写公开 publishable key。不要填写 secret key 或 service role key，不要提交 `.env.local`。
+
+```bash
+pnpm install --frozen-lockfile
+pnpm dev --hostname 127.0.0.1
+```
+
+打开 [http://127.0.0.1:3000](http://127.0.0.1:3000)。修改环境变量后重启开发服务器。应用连接远程服务不要求本机登录 Supabase CLI，也无需执行 `supabase start` 或 `db reset --local`。
+
+数据存储在远程项目中。若远端启用了邮箱验证，先确认注册邮件，再回到本机登录页登录。未配置 AI Provider 时，手动功能仍可用，AI 功能显示不可用。
+
+## 本地启动（含 Docker 后端）
 
 ### 前置条件
 
