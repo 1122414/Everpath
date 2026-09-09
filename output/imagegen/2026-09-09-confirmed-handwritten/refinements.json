@@ -1,0 +1,7 @@
+[
+  {
+    "page": "01-now",
+    "reason": "首页空状态去掉三条重复占位路径。",
+    "prompt": "Edit this paired UI board precisely. Preserve ENTIRE LEFT populated screen exactly, and all round medium-weight handwritten typography, colors, layout of RIGHT screen. In RIGHT empty screen ONLY: remove the three repeated 还没有路径 rows, their three category icons, row chevrons and horizontal separators. Replace that directory area with ONE small line 还没有路径 and one quieter line 建立后会显示在这里, generous empty whitespace. No illustrated placeholders. Remove duplicated directory 查看全部路径 and 建立路径 links on right; keep the main left-area 建立第一条路径 button and 记录一次经历 link. Keep 我的路径 共0条 heading. Keep left screen untouched. No new decoration. SAME 3:1 dimensions and equal half positions."
+  }
+]

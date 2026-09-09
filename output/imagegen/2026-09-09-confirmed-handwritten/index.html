@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>万径 · 参考图手写 UI 预览册</title>
+<style>
+:root{color-scheme:light;--paper:#f7f5ef;--ink:#242923;--muted:#606860;--green:#315f58;--line:#dcded5}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:var(--ink);background:var(--paper)}
+header{height:88px;padding:16px 28px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:20px}h1{font:600 24px/1.2 "Songti SC",serif;margin:0 0 5px}header p{margin:0;color:var(--muted);font-size:13px}
+a{color:var(--green);text-underline-offset:3px}button{font:inherit;cursor:pointer;border:0}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #a56749;outline-offset:3px}
+.shell{display:grid;grid-template-columns:180px minmax(0,1fr);height:calc(100dvh - 88px)}nav{padding:14px 12px;overflow:auto;border-right:1px solid var(--line)}nav button{display:block;width:100%;text-align:left;background:transparent;padding:10px 12px;min-height:44px;color:var(--muted);border-radius:5px;margin-bottom:3px}nav button[aria-current=page]{background:#e2eae4;color:var(--green);font-weight:600}nav small{display:block;font-size:11px;color:var(--muted);margin:12px}
+main{padding:20px 26px;overflow:auto;min-width:0}.toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:12px}h2{font-size:21px;margin:0}.sub{color:var(--muted);font-size:12px;margin-top:2px}.modes{display:flex;padding:3px;border:1px solid var(--line);border-radius:6px}.modes button{background:transparent;padding:8px 13px;min-height:40px;color:var(--muted);border-radius:3px}.modes button[aria-pressed=true]{background:var(--green);color:white}
+figure{margin:0}.stage{background:#eeede8;border:1px solid var(--line);border-radius:5px;display:flex;justify-content:center;overflow:hidden}.crop{width:100%;overflow:hidden;position:relative}.crop img{display:block;width:100%;height:auto}.stage.single .crop{max-width: min(100%,calc((100dvh - 330px)*1.5))}.stage.single img{width:200%;max-width:none}.stage.empty img{transform:translateX(-50%)}figcaption{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:8px}
+.motion{margin-top:15px;padding:14px 17px;background:#eaf0ea;border-left:3px solid var(--green);font-size:14px}.motion strong{margin-right:10px}.motion p{display:inline}
+details{margin-top:14px;font-size:13px;color:var(--muted)}summary{cursor:pointer;padding:5px 0}details ul{padding-left:20px}
+@media(max-width:760px){header{height:auto;padding:14px 16px;align-items:flex-start}header p{max-width:240px}h1{font-size:21px}.shell{height:auto;display:block}nav{display:flex;overflow:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px}nav button{white-space:nowrap;width:auto;flex:none;margin:0}nav small{display:none}main{padding:16px}.toolbar{align-items:flex-start}.modes button{padding:7px 9px}.stage.single .crop{max-width:100%}header>a{font-size:12px}}
+.stage.zoom.single .crop{max-width:100%}.zoom-control{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;margin:0 0 10px}.zoom-control input{accent-color:var(--green)}
+</style></head>
+<body>
+<header><div><h1>万径 · 参考图手写 UI</h1><p>13 个页面与界面 · 26 个状态视图 · 圆润手写 × 克制水彩 · 以你贴的图为准</p></div><div><a href="reference.png" target="_blank" rel="noopener">你选定的参考图 ↗</a> · <a href="README.md">设计说明</a></div></header>
+<div class="shell"><nav aria-label="选择页面" id="pages"></nav><main>
+<div class="toolbar"><div><h2 id="title"></h2><div class="sub" id="route"></div></div><div class="modes" aria-label="显示状态"><button data-mode="compare" aria-pressed="true">双态对照</button><button data-mode="filled" aria-pressed="false">有内容／已填写</button><button data-mode="empty" aria-pressed="false">无内容／未填写</button></div></div>
+<label class="zoom-control"><input id="zoom" type="checkbox">放大单状态（适合检查字体与小字）</label>
+<figure><div class="stage" id="stage"><div class="crop"><img id="art" alt="" decoding="async"></div></div><figcaption><span id="caption">静态生图概念；文字与业务细节以实施规范为准。</span><a id="original" target="_blank" rel="noopener">打开完整原图 ↗</a></figcaption></figure>
+<div class="motion"><strong>动效设计</strong><p id="motion"></p></div>
+<details><summary>精简原则与状态边界</summary><ul><li>只保留少量淡水彩和必要小图标；无书脊或书本外框。每页一个主动作，其余能力通过标签、抽屉或详情到达。</li><li>动画约 160–280ms，操作触发；不做循环飘动、粒子或强制 3D 翻页。</li><li>尊重减少动态效果偏好；真实保存成功后才更新状态，错误保留输入。</li><li>注册／登录／创建页对比空表单与已填写。公开首页对比正常示例与示例缺失，不代表真实用户数据。</li><li>本预览册仅切换静态图；未实现产品页面或保存行为。字体为生图模拟；手机端、错误及加载状态需另行验证。</li></ul></details>
+</main></div>
+<script>
+const pages=[{"id":"01-now","title":"此刻","route":"/now","motion":"内容淡入 180ms；当前节点细圈显现 160ms。"},{"id":"02-paths","title":"路径总览","route":"/paths","motion":"筛选交叉淡入 160ms；分页保留搜索条件。"},{"id":"03-path-detail","title":"路径详情","route":"/paths/[pathId]","motion":"节点切换 160ms；记录抽屉 200ms；保存成功后才更新进境。"},{"id":"04-path-new","title":"建立路径","route":"/paths/new","motion":"阶段编辑原位展开 180ms；切换模式保留草稿。"},{"id":"05-life","title":"人生时间轴","route":"/life","motion":"筛选淡入 160ms；事件详情滑入 200ms。"},{"id":"06-worldline","title":"世界线","route":"/worldline","motion":"场景淡入 240ms；生成中保留当前内容，不自动滚屏。"},{"id":"07-platform","title":"万径平台","route":"/platform","motion":"次级标签淡入 160ms；采用前明确确认。"},{"id":"08-profile","title":"我的档案","route":"/now（档案展开）","motion":"来源展开 160ms；确认与修正成功后更新标签。"},{"id":"09-record","title":"全局记录","route":"全局＋记录","motion":"抽屉进入 200ms；打开聚焦正文，关闭返回触发入口。"},{"id":"10-onboarding","title":"基础档案","route":"/onboarding","motion":"表单整体淡入 180ms；错误原位展示，不清空输入。"},{"id":"11-login","title":"登录","route":"/login","motion":"提交仅显示按钮状态；错误提示不挤动表单。"},{"id":"12-signup","title":"注册","route":"/signup","motion":"验证邮件提示稳定展示，不用动画暗示已登录。"},{"id":"13-landing","title":"公开首页","route":"/","motion":"首屏淡入不超过 300ms；示例缺失不影响入口。"}];
+const nav=document.getElementById("pages"),art=document.getElementById("art"),stage=document.getElementById("stage");
+let current=pages.find(p=>p.id===location.hash.slice(1))||pages[0];
+let mode="filled";
+for(const [i,p] of pages.entries()){const b=document.createElement("button");b.textContent=String(i+1).padStart(2,"0")+"  "+p.title;b.dataset.id=p.id;b.addEventListener("click",()=>{current=p;render();history.replaceState(null,"","#"+p.id)});nav.append(b)}
+const note=document.createElement("small");note.textContent="示例内容用于设计对照，不代表真实档案。";nav.append(note);
+function render(){document.getElementById("title").textContent=current.title;document.getElementById("route").textContent=current.route;document.getElementById("motion").textContent=current.motion;art.src=current.id+".png";art.alt=current.title+"：左侧有内容或已填写，右侧无内容或未填写";document.getElementById("original").href=art.src;for(const b of nav.querySelectorAll("button")){if(b.dataset.id===current.id)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")}stage.className="stage"+(mode!=="compare"?" single":"")+(mode==="empty"?" empty":"")+(document.getElementById("zoom").checked?" zoom":"");for(const b of document.querySelectorAll("[data-mode]"))b.setAttribute("aria-pressed",String(b.dataset.mode===mode))}
+for(const b of document.querySelectorAll("[data-mode]"))b.addEventListener("click",()=>{mode=b.dataset.mode;render()});
+art.addEventListener("load",()=>{document.getElementById("caption").textContent="静态生图概念；文字与业务细节以实施规范为准。"});
+art.addEventListener("error",()=>{document.getElementById("caption").textContent="此图尚未载入，请刷新或打开原图。"});
+document.getElementById("zoom").addEventListener("change",()=>stage.classList.toggle("zoom",document.getElementById("zoom").checked));
+render();
+</script></body></html>
