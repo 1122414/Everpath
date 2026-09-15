@@ -6,7 +6,7 @@ export function StageRoute({ path }: { path: Path }) {
   const currentIndex = path.stages.findIndex((stage) => stage.id === path.currentStageId);
 
   return (
-    <ol className="grid gap-3" aria-label="Path 阶段路线">
+    <ol className="stage-timeline" aria-label="Path 阶段路线">
       {path.stages.map((stage, index) => {
         const state = index < currentIndex ? "completed" : index === currentIndex ? "current" : "upcoming";
         const stateLabel =
@@ -16,7 +16,8 @@ export function StageRoute({ path }: { path: Path }) {
         return (
           <li
             key={stage.id}
-            className="grid grid-cols-[auto_1fr] gap-3 rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--bg-surface)] p-4"
+            className="stage-timeline-row"
+            aria-current={state === "current" ? "step" : undefined}
           >
             <span
               className={

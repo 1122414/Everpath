@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BookOpen, ChevronRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Tag } from "@/components/ui/tag";
@@ -10,7 +11,9 @@ export function PathCard({ path }: { path: Path }) {
   const currentStage = path.stages.find((stage) => stage.id === path.currentStageId);
 
   return (
-    <article className="rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--bg-surface)] p-5 shadow-[var(--shadow-control)]">
+    <article className="paper-path-row">
+      <BookOpen className="paper-path-icon" aria-hidden="true" size={32} strokeWidth={1.5} />
+      <div className="min-w-0">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">
@@ -29,11 +32,13 @@ export function PathCard({ path }: { path: Path }) {
           ) : null}
         </div>
       </div>
-      <p className="mt-3 line-clamp-2 text-sm leading-6 text-[var(--text-secondary)]">{path.goal}</p>
+      <p className="mt-3 text-sm leading-6 text-[var(--text-secondary)]">{path.goal}</p>
       <p className="mt-4 text-sm">
         当前阶段：<strong>{currentStage?.title ?? "尚未设置"}</strong>
       </p>
-      <div className="mt-5 flex flex-wrap gap-2">
+      <details className="path-row-management">
+        <summary>管理路径</summary>
+      <div className="mt-3 flex flex-wrap gap-2">
         {path.status === "active" ? (
           <form action={updatePathStatus}>
             <input type="hidden" name="pathId" value={path.id} />
@@ -62,6 +67,9 @@ export function PathCard({ path }: { path: Path }) {
           </form>
         ) : null}
       </div>
+      </details>
+      </div>
+      <Link href={`/paths/${path.id}`} aria-label={`查看 ${path.title}`} className="path-row-arrow"><ChevronRight size={24} /></Link>
     </article>
   );
 }

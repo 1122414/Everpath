@@ -39,7 +39,7 @@ export function PathDetail({
   );
 
   return (
-    <div className="grid gap-8">
+    <div className="path-detail-page grid gap-8">
       <header>
         <Tag status="success">{PATH_TYPE_LABELS[path.type]}</Tag>
         <h1 className="mt-4 text-4xl font-semibold tracking-tight">{path.title}</h1>
@@ -57,7 +57,7 @@ export function PathDetail({
           <StageRoute path={path} />
         </section>
         <aside className="lg:col-span-4">
-          <div className="sticky top-24 rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--bg-surface)] p-5 shadow-[var(--shadow-card)]">
+          <div className="current-stage-panel">
             <p className="text-sm font-semibold text-[var(--brand-primary)]">当前阶段</p>
             <h2 className="mt-2 text-2xl font-semibold">{currentStage?.title ?? "尚未设置"}</h2>
             {currentStage?.description ? (
@@ -74,12 +74,15 @@ export function PathDetail({
         </aside>
       </div>
 
-      <CompanionWorkbench
+      <details className="paper-disclosure">
+        <summary>伴行 · 下一步与路线调整</summary>
+        <div className="pt-6"><CompanionWorkbench
         path={path}
         insight={stallInsight}
         proposals={proposals}
         versions={versions}
-      />
+      /></div>
+      </details>
 
       <section aria-labelledby="traces-heading" className="grid gap-5">
         <h2 id="traces-heading" className="text-2xl font-semibold">足迹</h2>
