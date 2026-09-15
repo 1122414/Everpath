@@ -10,7 +10,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         primary:
-          "bg-[var(--brand-primary)] text-white shadow-[var(--shadow-control)] hover:bg-[var(--brand-hover)]",
+          "watercolor-button bg-[var(--brand-primary)] text-white shadow-[var(--shadow-control)] hover:bg-[var(--brand-hover)]",
         secondary:
           "border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--brand-primary)] hover:bg-[var(--brand-soft)]",
         ghost:

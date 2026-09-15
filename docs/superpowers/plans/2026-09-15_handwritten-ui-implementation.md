@@ -1,6 +1,6 @@
 # 手写水彩界面落地 Implementation Plan
 
-> **For agentic workers:** Use superpowers:executing-plans or superpowers:subagent-driven-development to implement this plan task-by-task. Steps use checkbox syntax for tracking. 创建隔离工作目录前先取得用户同意；不在 main 上直接实施产品代码。
+> **For agentic workers:** Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox syntax for tracking. 用户已于 2026-09-15 明确要求直接在 main 改造；不创建 worktree，不推送。
 
 **Goal:** 将用户确认的圆润手写、克制水彩、无书脊单页布局落实为真实可交互的 Everpath 页面，保留现有业务和远程 Supabase 连接。
 
@@ -140,5 +140,5 @@ expect(screen.getByRole("link", { name: /建立第一条路径/ }))
 - 2026-09-15：当前工作区干净，位于普通 checkout 的 main 分支（git-dir 与 common-dir 都为 `.git`）。
 - Node `v24.16.0`、pnpm `11.5.0`；`pnpm test` 通过：70 个测试文件、230 项测试，退出码 0。
 - 已检查实际路由、公共样式、导航、认证表单、Home 聚合和现行 Phase 5 计划。数据库、服务端写入不在本轮修改范围。
-- 工作目录选择已询问用户：独立 worktree（推荐）或当前目录的新分支。选择明确前不启动产品代码改造。
+- 用户已确认“直接 main 改造即可”，在当前目录执行并逐工作包提交。
 - 视觉设计已获批准，不重新开始风格投票；实际字体文件与插画资源尚未接入。
