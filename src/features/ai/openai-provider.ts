@@ -39,14 +39,15 @@ import type { DigitalSelfAnswer, DigitalSelfQuestionInput } from "@/features/dig
 interface OpenAiProviderOptions {
   apiKey: string;
   model?: string;
+  baseURL?: string;
 }
 
 export class OpenAiProvider implements AiProvider {
   private readonly client: OpenAI;
   private readonly model: string;
 
-  constructor({ apiKey, model = "gpt-5.6" }: OpenAiProviderOptions) {
-    this.client = new OpenAI({ apiKey });
+  constructor({ apiKey, model = "gpt-5.6", baseURL }: OpenAiProviderOptions) {
+    this.client = new OpenAI({ apiKey, baseURL });
     this.model = model;
   }
 

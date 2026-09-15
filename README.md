@@ -90,13 +90,16 @@ cp .env.example .env.local
 
 把 `pnpm exec supabase status` 输出的本地 anon key 写入 `NEXT_PUBLIC_SUPABASE_ANON_KEY`。不要提交 `.env.local`、API Key 或任何登录凭据。
 
-AI 有三种本地状态：
+AI 本地配置（全部 API Key 仅用于服务端）：
 
-- 设置 `OPENAI_API_KEY`：使用真实 OpenAI Provider；模型可通过 `OPENAI_MODEL` 指定。
+- 设置 `AI_PROVIDER=deepseek` 和 `DEEPSEEK_API_KEY`：使用 DeepSeek，默认模型 `deepseek-flash`，可通过 `DEEPSEEK_MODEL` 指定。请求固定发往 `https://api.deepseek.com`，复用现有 SDK 的 Responses 接口与结构化输出校验，无需新增依赖。参见 [DeepSeek 官方兼容说明](https://api-docs.deepseek.com/guides/responses_api/)。
+- 设置 `AI_PROVIDER=openai`（或不设置 Provider）和 `OPENAI_API_KEY`：使用 OpenAI；模型可通过 `OPENAI_MODEL` 指定。
 - 设置 `AI_PROVIDER=fake`：在开发和 E2E 中使用确定性 Fake Provider。
-- 两者都不设置：认证、Path、记录等手动核心功能仍可用，AI 入口会返回明确的不可用状态。
+- 所选服务商没有 Key：认证、Path、记录等手动核心功能仍可用，AI 接口返回不可用状态；不会自动回退到其他服务商。
 
-生产环境禁止使用 Fake Provider。
+修改 `.env.local` 后重启 `pnpm dev`。现有远程 Supabase 配置保持不变，连接 DeepSeek 不需要 Docker 或本地数据库。不要把 AI Key 放进 `NEXT_PUBLIC_*` 或提交到 Git。
+
+生产环境禁止使用 Fake Provider。切换服务商不会解除私人档案上下文外发限制；这类 AI 入口仍保持关闭。
 
 ### 4. 应用全部数据库迁移
 

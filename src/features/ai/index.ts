@@ -22,7 +22,10 @@ export function createAiProvider(
     return { status: "ready", provider: new FakeAiProvider() };
   }
 
-  const apiKey = environment.OPENAI_API_KEY?.trim();
+  const isDeepSeek = environment.AI_PROVIDER?.trim() === "deepseek";
+  const apiKey = (isDeepSeek
+    ? environment.DEEPSEEK_API_KEY
+    : environment.OPENAI_API_KEY)?.trim();
   if (!apiKey) {
     return { status: "unavailable", reason: "missing_api_key" };
   }
@@ -31,7 +34,10 @@ export function createAiProvider(
     status: "ready",
     provider: new OpenAiProvider({
       apiKey,
-      model: environment.OPENAI_MODEL?.trim() || undefined,
+      model: isDeepSeek
+        ? environment.DEEPSEEK_MODEL?.trim() || "deepseek-flash"
+        : environment.OPENAI_MODEL?.trim() || undefined,
+      baseURL: isDeepSeek ? "https://api.deepseek.com" : undefined,
     }),
   };
 }
@@ -42,7 +48,10 @@ export function createSensitiveContextAiProvider(
   if (environment.AI_PROVIDER?.trim() === "fake") {
     return createAiProvider(environment);
   }
-  if (!environment.OPENAI_API_KEY?.trim()) {
+  const apiKey = environment.AI_PROVIDER?.trim() === "deepseek"
+    ? environment.DEEPSEEK_API_KEY
+    : environment.OPENAI_API_KEY;
+  if (!apiKey?.trim()) {
     return { status: "unavailable", reason: "missing_api_key" };
   }
   return { status: "unavailable", reason: "sensitive_context_disabled" };
