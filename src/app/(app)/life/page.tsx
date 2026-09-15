@@ -20,7 +20,7 @@ export default async function LifePage({
   }
 
   return (
-    <div className="mx-auto max-w-4xl">
+    <div className="paper-workspace mx-auto max-w-4xl">
       <p className="text-sm font-semibold text-[var(--brand-primary)]">人生档案</p>
       <h1 className="mt-2 text-4xl font-semibold tracking-tight">我走过的时间</h1>
       <p className="mt-3 leading-7 text-[var(--text-secondary)]">按真实发生日期回看节点、进境与认识变化。</p>

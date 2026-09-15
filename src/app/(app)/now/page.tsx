@@ -36,7 +36,7 @@ export default async function NowPage() {
         <ActivePaths paths={snapshot.activePaths.slice(1, 4)} hasFocusedPath={Boolean(focusedPath)} />
       </div>
       <div className="now-footer">
-        <p>最近足迹 · {snapshot.recentChanges[0] ? (snapshot.recentChanges[0].kind === "record" ? snapshot.recentChanges[0].content : snapshot.recentChanges[0].reason) : "还没有记录，去创造你的第一段吧。"}</p>
+        <p>最近变化 · {snapshot.recentChanges[0] ? (snapshot.recentChanges[0].kind === "record" ? snapshot.recentChanges[0].content : snapshot.recentChanges[0].reason) : "还没有记录，去创造你的第一段吧。"}</p>
         <a href="#my-archive" className="ink-link">查看档案 ↗</a>
       </div>
       <details className="paper-disclosure">

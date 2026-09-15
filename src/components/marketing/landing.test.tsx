@@ -1,10 +1,11 @@
 import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 
 import Home from "@/app/page";
 
 describe("Everpath Landing", () => {
-  it("用品牌、精确 Slogan 和主 CTA 解释产品", () => {
+  it("用品牌、精确 Slogan 和主 CTA 解释产品", async () => {
     render(<Home />);
 
     expect(screen.getAllByText("万径 Everpath").length).toBeGreaterThan(0);
@@ -15,12 +16,14 @@ describe("Everpath Landing", () => {
       }),
     ).toBeVisible();
     expect(screen.getAllByRole("link", { name: "开始我的万径" }).length).toBeGreaterThan(0);
+    await userEvent.click(screen.getByText("了解万径如何工作"));
     expect(screen.getByText(/Todo/)).toBeVisible();
     expect(screen.getByText(/普通日记/)).toBeVisible();
   });
 
-  it("完整展示四项能力，并把 Worldline 放在真实人生价值之后", () => {
+  it("展开后展示四项能力，并把 Worldline 放在真实人生价值之后", async () => {
     render(<Home />);
+    await userEvent.click(screen.getByText("了解万径如何工作"));
 
     for (const capability of ["Path", "人生记录", "此刻的我", "Worldline Lite"]) {
       expect(screen.getByRole("heading", { name: capability })).toBeVisible();
@@ -36,8 +39,10 @@ describe("Everpath Landing", () => {
   it("产品式 Path 视觉展示阶段而不使用百分比、经验值或 RPG 文案", () => {
     const { container } = render(<Home />);
 
-    expect(screen.getByText("当前阶段：稳定实践")).toBeVisible();
-    expect(screen.getByText("下一境：独立完成作品")).toBeVisible();
+    expect(screen.getByText("示例路径")).toBeVisible();
+    for (const stage of ["初识琴弦", "自如弹唱", "随心而奏"]) {
+      expect(screen.getByText(stage)).toBeVisible();
+    }
     expect(container.textContent).not.toMatch(/\d+%|XP|经验值|升级/);
   });
 

@@ -22,17 +22,13 @@ export function Timeline({
 
   return (
     <div className="grid gap-8">
-      <nav aria-label="人生时间轴筛选" className="flex flex-wrap gap-2">
+      <nav aria-label="人生时间轴筛选" className="paper-tabs flex-wrap">
         {LIFE_FILTERS.map((filter) => (
           <Link
             key={filter}
             href={filter === "all" ? "/life" : `/life?type=${filter}`}
             aria-current={activeFilter === filter ? "page" : undefined}
-            className={
-              activeFilter === filter
-                ? "rounded-full bg-[var(--brand-primary)] px-4 py-2 text-sm font-semibold text-white"
-                : "rounded-full bg-[var(--bg-surface)] px-4 py-2 text-sm text-[var(--text-secondary)]"
-            }
+            className="ink-link px-3 py-2"
           >
             {LIFE_FILTER_LABELS[filter]}
           </Link>
@@ -51,7 +47,7 @@ export function Timeline({
           </section>
         ))
       ) : (
-        <div className="rounded-[var(--radius-card)] border border-dashed border-[var(--border-strong)] p-8 text-center">
+        <div className="paper-empty">
           <p className="font-semibold">这个筛选下还没有人生变化</p>
           <p className="mt-2 text-sm text-[var(--text-secondary)]">节点、进境、信念、修正与成就会按发生日期出现在这里。</p>
         </div>

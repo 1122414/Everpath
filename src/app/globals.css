@@ -247,6 +247,18 @@ h1, h2, h3, p, a { overflow-wrap: anywhere; }
   .current-stage-panel { position: static; border-left: 0; border-top: 1px solid var(--border); padding: 24px 0; }
 }
 
+.landing-hero { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 5rem; min-height: min(70vh, 680px); padding-block: 3rem; }
+.landing-example { min-width: 0; padding: 1rem 0; }
+.landing-example-body { display: flex; align-items: center; gap: 1rem; min-height: 300px; }
+.landing-guitar { width: 40%; height: 290px; object-fit: contain; }
+.paper-tabs a[aria-current="page"] { color: var(--text-primary); border-bottom: 3px solid var(--brand-primary); }
+.paper-workspace [hidden] { display: none; }
+@media (max-width: 800px) {
+  .landing-hero { grid-template-columns: 1fr; gap: 2rem; padding-block: 2rem; }
+  .landing-example-body { min-height: 220px; }
+  .landing-guitar { height: 220px; }
+}
+
 ::selection {
   background: var(--brand-soft);
   color: var(--text-primary);

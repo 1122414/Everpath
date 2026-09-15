@@ -110,8 +110,9 @@ function ComposerForm({
         />
         <fieldset className="grid gap-2">
           <legend className="text-sm font-semibold">关联 Path（可选，可多选）</legend>
+          <div className="grid max-h-44 gap-1 overflow-y-auto">
           {paths.length ? paths.map((path) => (
-            <label key={path.id} className="flex min-h-11 items-center gap-3 rounded-[var(--radius-control)] border border-[var(--border)] px-3 text-sm">
+            <label key={path.id} className="flex min-h-11 items-center gap-3 border-b border-[var(--border)] px-1 text-sm">
               <input
                 type="checkbox"
                 name="pathIds"
@@ -131,15 +132,18 @@ function ComposerForm({
           )) : (
             <p className="text-sm text-[var(--text-secondary)]">还没有可关联的 Path。</p>
           )}
+          </div>
         </fieldset>
         <Button type="submit" loading={isPending}>保存记录</Button>
       </form>
 
       {recentRecords.length ? (
-        <section aria-labelledby="recent-records-heading" className="grid gap-3 border-t border-[var(--border)] pt-5">
-          <h3 id="recent-records-heading" className="font-semibold">最近记录</h3>
+        <details className="paper-disclosure">
+          <summary>最近记录</summary>
+          <div className="grid gap-3 pt-4">
           {recentRecords.map((record) => <RecordCard key={record.id} record={record} />)}
-        </section>
+          </div>
+        </details>
       ) : null}
     </div>
   );

@@ -24,10 +24,10 @@ export function TimelineItem({ event }: { event: LifeEvent }) {
   const Icon = icons[event.kind];
   return (
     <li className="grid grid-cols-[auto_1fr] gap-4">
-      <span className="grid size-10 place-items-center rounded-full bg-[var(--bg-surface)] shadow-[var(--shadow-control)]">
+      <span className="grid size-10 place-items-center text-[var(--brand-primary)]">
         <Icon aria-hidden="true" className="size-5" />
       </span>
-      <article className="rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--bg-surface)] p-5">
+      <article className="border-b border-[var(--border)] pb-6 pt-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Tag status={statuses[event.kind]}>{LIFE_FILTER_LABELS[event.kind]}</Tag>
           <time dateTime={event.happenedAt} className="text-xs text-[var(--text-secondary)]">

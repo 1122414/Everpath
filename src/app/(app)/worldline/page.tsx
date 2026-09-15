@@ -11,7 +11,7 @@ export default async function WorldlinePage() {
   ]);
 
   return (
-    <div className="mx-auto grid max-w-6xl gap-8">
+    <div className="paper-workspace mx-auto grid max-w-6xl gap-8">
       <header>
         <p className="text-sm font-semibold text-[var(--violet-600)]">Worldline · 异世</p>
         <h1 className="mt-2 text-4xl font-semibold tracking-tight">真实的我，进入另一组规则</h1>
