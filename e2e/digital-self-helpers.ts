@@ -7,6 +7,7 @@ export async function signUpForDigitalSelf(page: Page, prefix: string) {
   await page.getByRole("button", { name: "创建账号" }).click();
   await page.getByLabel("昵称").fill("数字自我记录者");
   await page.getByRole("button", { name: "开始记录我的路" }).click();
+  await page.getByText("我的档案与最近变化", { exact: true }).click();
 }
 
 export async function addLifeRecord(page: Page, content: string, type = "trace") {

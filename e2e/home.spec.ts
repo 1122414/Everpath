@@ -15,6 +15,7 @@ test("此刻的我：空状态与真实变化聚合", async ({ page }) => {
   await page.getByRole("button", { name: "开始记录我的路" }).click();
 
   await expect(page.getByText("还没有正在走的 Path")).toBeVisible();
+  await page.getByText("我的档案与最近变化", { exact: true }).click();
   await expect(page.getByText("最近还没有留下变化。")).toBeVisible();
 
   await page.goto("/paths/new");
@@ -36,9 +37,10 @@ test("此刻的我：空状态与真实变化聚合", async ({ page }) => {
   await page.getByRole("textbox", { name: "发生了什么？" }).fill(belief);
   await page.getByRole("button", { name: "保存记录" }).click();
   await page.goto("/now");
+  await page.getByText("我的档案与最近变化", { exact: true }).click();
 
   await expect(page.getByRole("heading", { name: pathTitle })).toBeVisible();
-  await expect(page.getByText("当前阶段：稳定行动")).toBeVisible();
+  await expect(page.getByText("当前阶段 · 稳定行动")).toBeVisible();
   await expect(page.getByText(new RegExp(reason))).toBeVisible();
   await expect(
     page.getByLabel("最近发生在我身上的变化").getByText(belief, { exact: true }),

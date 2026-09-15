@@ -49,17 +49,17 @@
 
 **Interfaces:** 保留 Button/Input/Textarea 的 props；新增 `Brand({ href }: { href: string })` 和 `AuthShell({ title, description, children }: { title: string; description: string; children: React.ReactNode })`，只负责展示，不读取会话或提交表单。
 
-- [ ] 核验字体来源、授权和大小；使用 imagegen 从确认图衍生独立水彩插画，检查并保存到 public/art，不截取整页文字作为资产。
-- [ ] 按本地 Next 文档接入字体，使用 CSS 变量统一标题和控件；保持现有危险色、focus 和 reduced-motion 令牌。
+- [x] 核验字体来源、授权和大小；使用 imagegen 从确认图衍生独立水彩插画，检查并保存到 public/art，不截取整页文字作为资产。
+- [x] 按本地 Next 文档接入字体，使用 CSS 变量统一标题和控件；保持现有危险色、focus 和 reduced-motion 令牌。
 
 ```css
 body { font-family: var(--font-handwriting), "Kaiti SC", serif; }
 button, input, textarea, select { font: inherit; }
 ```
 
-- [ ] 登录/注册去掉白色卡片框，使用顶部品牌和居中窄表单；复用原 AuthForm，不修改 actions、returnTo 或校验。
-- [ ] 扩展对比度测试，验证新主按钮文字与底色对比；运行现有 UI 与 Auth 测试，检查真实登录页空表单、错误提示、键盘焦点与 390px 布局。
-- [ ] 执行 `pnpm lint`、`pnpm typecheck`、相关 `pnpm test` 与 `git diff --check` 后提交 `界面：落地手写字体与公共表单风格`。
+- [x] 登录/注册去掉白色卡片框，使用顶部品牌和居中窄表单；复用原 AuthForm，不修改 actions、returnTo 或校验。
+- [x] 扩展对比度测试，验证新主按钮文字与底色对比；运行现有 UI 与 Auth 测试，检查真实登录页空表单、错误提示、键盘焦点与 390px 布局。
+- [x] 执行 `pnpm lint`、`pnpm typecheck`、相关 `pnpm test` 与 `git diff --check` 后提交 `界面：落地手写字体与公共表单风格`。
 
 ## Task 2: 导航与此刻首页
 
@@ -69,9 +69,9 @@ button, input, textarea, select { font: inherit; }
 - Create: `src/features/home/current-path.tsx`, `src/components/layout/nav-links.tsx`
 - Test: `src/features/home/home.test.tsx`, `src/components/layout/nav-links.test.tsx`
 
-**Interfaces:** `CurrentPath({ path }: { path: HomePath | null })` 消费现有 HomePath。NavLinks 是唯一需要 pathname 的客户端导航子组件，AppNav 的 server action 和 RecordComposer 保持原边界。首页不足以提供目标/完整阶段时使用已有详情查询，不能伪造节点或悄悄扩大聚合公开字段。
+**Interfaces:** `CurrentPath({ path }: { path: Path | null })` 消费现有 Path；首页用既有 getPathForCurrentUser 查询补齐目标和阶段。NavLinks 是唯一需要 pathname 的客户端导航子组件，AppNav 的 server action 和 RecordComposer 保持原边界。首页不足以提供目标/完整阶段时使用已有详情查询，不能伪造节点或悄悄扩大聚合公开字段。
 
-- [ ] 先添加当前路径为空、链接指向真实 path id、超长标题和其余路径上限的组件测试；确认 RED，再实现。
+- [x] 先添加当前路径为空、链接指向真实 path id、目标与阶段的组件测试；确认 RED，再实现。聚合上限复用现有测试，长标题通过目录浏览器样例检查。
 
 ```tsx
 render(<CurrentPath path={null} />);
@@ -79,11 +79,11 @@ expect(screen.getByRole("link", { name: /建立第一条路径/ }))
   .toHaveAttribute("href", "/paths/new");
 ```
 
-- [ ] 导航用品牌、轻量文字入口与当前项下划线。保留记录、退出和平台访问能力，移动端入口可触达。
-- [ ] 首页左主路径、右简洁路径目录、底部最近变化；将原 DigitalSelf 放到明确的“查看档案”展开界面，保留其全部子功能和错误状态。
-- [ ] 初次进入无真实路径时不显示示例吉他、假计数或示例阶段；真实计数从现有查询获得，不把截断列表长度称为全部数量。
-- [ ] 验证 0/1/多路径，已有 Home 测试、档案测试和导航测试；桌面/移动截图对照 `reference.png` 与 `01-now.png`。
-- [ ] fresh verification 后提交 `界面：完成单屏此刻与轻量导航`。
+- [x] 导航用品牌、轻量文字入口与当前项下划线。保留记录、退出和平台访问能力，移动端入口可触达。
+- [x] 首页左主路径、右简洁路径目录、底部最近变化；将原 DigitalSelf 放到明确的“查看档案”展开界面，保留其全部子功能和错误状态。
+- [x] 初次进入无真实路径时不显示示例吉他、假计数或示例阶段；真实计数从现有查询获得，不把截断列表长度称为全部数量。
+- [x] 通过 Home、档案、导航测试；独立组件样例检查桌面有内容、桌面/移动空状态。登录后的真实首页仍待用户会话验证，不把样例截图视为真实账号联调。
+- [x] fresh verification 后提交 `界面：完成单屏此刻与轻量导航`。
 
 ## Task 3: 路径目录、创建与详情
 
@@ -95,12 +95,12 @@ expect(screen.getByRole("link", { name: /建立第一条路径/ }))
 
 **Interfaces:** 保持 Path、PathStage、所有表单/action props 不变。目录通过列表行展示现有数据，不重写数据库查询或状态定义；详情调用原记录和进境组件。
 
-- [ ] 先读现有 PathList 的状态/筛选实现；新增或修改展示交互前覆盖真实链接、状态组、无结果、长标题及分页后可达性测试，确认 RED。
-- [ ] 将卡片网格改为开放的图标、名称、当前阶段和箭头列表；若需要新增本地分页，页码必须随过滤结果合法重置，并保留全部条目的可达性。
-- [ ] 创建页集中展示目标与阶段编辑器；已有模板改为次级展开入口，不删除。
-- [ ] 详情桌面使用主内容/当前阶段双栏，移动纵向路线。长阶段列表允许滚动或折叠且能完整访问；原伴行功能放次级区域，不删除或新建其业务。
-- [ ] 确认足迹、进境、草案确认、失败时保留输入等原行为不变；执行路径/伴行组件测试及 typecheck/lint。
-- [ ] fresh verification 后提交 `界面：完成路径列表与阶段详情改造`。
+- [x] 先读现有 PathList 的状态/筛选实现；新增或修改展示交互前覆盖真实链接、状态组、无结果及分页后可达性测试，确认 RED；长标题通过浏览器样例检查。
+- [x] 将卡片网格改为开放的图标、名称、当前阶段和箭头列表；若需要新增本地分页，页码必须随过滤结果合法重置，并保留全部条目的可达性。
+- [x] 创建页集中展示目标与阶段编辑器；已有模板改为次级展开入口，不删除。
+- [x] 详情桌面使用主内容/当前阶段双栏，移动纵向路线。长阶段列表允许滚动或折叠且能完整访问；原伴行功能放次级区域，不删除或新建其业务。
+- [x] 确认足迹、进境、草案确认、失败时保留输入等原行为不变；执行路径/伴行组件测试及 typecheck/lint。
+- [x] fresh verification 后提交 `界面：完成路径列表与阶段详情改造`。
 
 ## Task 4: 人生、世界线、平台、记录与公开首页
 
@@ -114,12 +114,12 @@ expect(screen.getByRole("link", { name: /建立第一条路径/ }))
 
 **Interfaces:** 时间轴过滤参数、WorldlineWorkspace/PlatformWorkspace 数据契约和 RecordComposer props 全部不变；不把真实世界线推演、平台授权替换为展示用模拟动作。
 
-- [ ] 人生用细线时间轴、开放记录行和克制过滤；保留查询失败提示与完整历史可达性。
-- [ ] 世界线、平台保留现有 tabs 和所有权限/虚构标识，仅调整首屏、留白、容器和展开层级；表格、复杂子表单不能裁切或藏掉必要动作。
-- [ ] 记录弹窗使用纸感表单、自然手写标签，保留关联路径、多类型、错误/提交状态和焦点管理。
-- [ ] 公开首页按 `13-landing.png` 聚焦 slogan、CTA、标明示例的吉他路线。原能力说明放次级可展开内容，保留锚点和必要产品说明。
-- [ ] 执行所改组件测试、lint、typecheck，浏览器检查公开页面和已授权可访问的真实页面。
-- [ ] fresh verification 后提交 `界面：统一人生世界线平台与记录页面`。
+- [x] 人生用细线时间轴、开放记录行和克制过滤；保留查询失败提示与完整历史可达性。
+- [x] 世界线保留所有权限/虚构标识；平台锚点改为分区标签并保留 hash 访问与未提交输入；调整首屏、留白、容器和展开层级；表格、复杂子表单不能裁切或藏掉必要动作。
+- [x] 记录弹窗使用纸感表单、自然手写标签，保留关联路径、多类型、错误/提交状态和焦点管理。
+- [x] 公开首页按 `13-landing.png` 聚焦 slogan、CTA、标明示例的吉他路线。原能力说明放次级可展开内容，保留锚点和必要产品说明。
+- [x] 执行所改组件测试、lint、typecheck；浏览器检查公开页与独立组件样例。无现有登录会话，未读取真实私人页面。
+- [x] fresh verification 后提交 `界面：统一人生世界线平台与记录页面`。
 
 ## Task 5: 视觉验收与回归
 
@@ -128,12 +128,12 @@ expect(screen.getByRole("link", { name: /建立第一条路径/ }))
 - Create: `e2e/handwritten-ui.spec.ts`（只读页面/展示交互；不得对用户远程项目运行创建账号或写入测试）
 - Modify: 本计划中复选项与精确验证记录
 
-- [ ] 运行 `pnpm lint`、`pnpm typecheck`、`pnpm test`、`pnpm build`、`bash scripts/check-secrets.sh`、`git diff --check`。
-- [ ] 优先使用内置浏览器，覆盖 1440×900、390×844 和当前窗口；只读访问用户现有会话，不为演示创建远程数据。
-- [ ] 运行不依赖数据库写入的浏览器 smoke 测试。已有完整 E2E 若要求本地 Supabase/Docker，则注明本次未运行，不擅自切向用户远程库。
-- [ ] 使用 view_image 同时检查批准概念图和实际页面截图，记录至少五点：文字、布局、手写字形、配色、留白、插画、移动端、动效；修复可修复差异。
-- [ ] 逐页列出未覆盖状态、字体的已知字形差异、无法访问的认证页面，不声称未验证页面达到像素级一致。
-- [ ] fresh verification 后提交 `验证：完成手写界面响应式与功能回归`；不自动合并/推送。
+- [x] 运行 `pnpm lint`、`pnpm typecheck`、`pnpm test`、`pnpm build`、`bash scripts/check-secrets.sh`、`git diff --check`。
+- [x] 使用内置浏览器，覆盖 1440×900、390×844、当前窗口及参考原尺寸 2084×1156；未取得用户会话，使用固定组件样例，不创建远程数据。
+- [x] 通过内置浏览器执行公开页及展示交互 smoke；新增 Playwright 文件只运行 --list 收集（2 项），未通过另一套浏览器驱动执行。完整数据库 E2E 未运行，不切向用户远程库。
+- [x] 使用 view_image 同时检查批准概念图和实际页面截图，记录至少五点：文字、布局、手写字形、配色、留白、插画、移动端、动效；修复可修复差异。
+- [x] 逐页列出未覆盖状态、字体的已知字形差异、无法访问的认证页面，不声称未验证页面达到像素级一致。
+- [x] fresh verification 后提交 `验证：完成手写界面响应式与功能回归`；不自动合并/推送。
 
 ## 开工基线与待确认项
 
@@ -141,4 +141,13 @@ expect(screen.getByRole("link", { name: /建立第一条路径/ }))
 - Node `v24.16.0`、pnpm `11.5.0`；`pnpm test` 通过：70 个测试文件、230 项测试，退出码 0。
 - 已检查实际路由、公共样式、导航、认证表单、Home 聚合和现行 Phase 5 计划。数据库、服务端写入不在本轮修改范围。
 - 用户已确认“直接 main 改造即可”，在当前目录执行并逐工作包提交。
-- 视觉设计已获批准，不重新开始风格投票；实际字体文件与插画资源尚未接入。
+- 视觉设计已获批准；已接入本地霞鹜文楷 WOFF 子集与独立透明吉他插画。具体限制见验证记录。
+
+## 执行记录
+
+- Task 1：`e9b3ce0`；Task 2：`1399834`；Task 3：`ead88eb`；Task 4：`3a016a5`。
+- Task 5：目录按确认图收紧到每页 4 条，目标/类型/状态操作放入展开区域；增加导航与按钮对比度回归；修复未分层全局边线规则盖住错误红边的问题。
+- 单元测试先后确认分页、搜索、分区输入保留的 RED → GREEN；最后全量 74 文件 / 237 项通过，生产构建通过。
+- 临时样例页面已移除，生产构建路由不含该入口。生成类型残留已移到 `/private/tmp/everpath-handwritten-preview-generated-types-20260915`，可恢复。
+- 未执行：远程账号登录后的真实数据联调、数据库写入 E2E、Supabase DB 测试。没有执行 Docker、迁移或推送。
+- 详细证据与视觉差异：`docs/releases/2026-09-15_handwritten-ui-verification.md`。

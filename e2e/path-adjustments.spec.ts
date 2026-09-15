@@ -20,6 +20,7 @@ test("路线调整：重复阻力可拒绝不改路线，也可接受并保留�
   await page.getByLabel("阶段 2 名称").fill("完整演奏");
   await page.getByRole("button", { name: "确认建立 Path" }).click();
   await page.getByRole("heading", { name: pathTitle }).getByRole("link").click();
+  await page.getByText("伴行 · 下一步与路线调整", { exact: true }).click();
 
   const route = page
     .getByRole("heading", { name: "完整阶段路线" })
@@ -34,6 +35,7 @@ test("路线调整：重复阻力可拒绝不改路线，也可接受并保留�
   await expect(page.getByRole("heading", { name: "近期多次出现同类难度阻力" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "生成路线调整提案" })).toHaveCount(0);
   await page.reload();
+  await page.getByText("伴行 · 下一步与路线调整", { exact: true }).click();
 
   await traces.getByLabel("记录一条足迹").fill("今天又卡在同一小节");
   await traces.getByRole("button", { name: "保存足迹" }).click();

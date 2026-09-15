@@ -9,6 +9,7 @@ async function createAndOpenPath(page: Page, title: string, goal: string) {
   await page.getByLabel("阶段 2 名称").fill("独立验证");
   await page.getByRole("button", { name: "确认建立 Path" }).click();
   await page.getByRole("heading", { name: title }).getByRole("link").click();
+  await page.getByText("伴行 · 下一步与路线调整", { exact: true }).click();
 }
 
 async function generateRouteDraft(page: Page) {

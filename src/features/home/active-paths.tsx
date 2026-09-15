@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { BookOpen, ChevronRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
+import { PathIcon } from "@/features/paths/path-icon";
 
 import type { HomePath } from "./types";
 
@@ -13,7 +14,7 @@ export function ActivePaths({ paths, hasFocusedPath = false }: { paths: HomePath
         <div className="mt-4 grid">
           {paths.map((path) => (
             <Link key={path.id} href={`/paths/${path.id}`} className="home-path-row">
-              <BookOpen aria-hidden="true" size={30} />
+              <PathIcon title={path.title} />
               <div>
               <h3 className="text-lg font-semibold">{path.title}</h3>
               <p className="mt-3 text-sm text-[var(--text-secondary)]">

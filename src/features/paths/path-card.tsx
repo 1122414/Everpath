@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { BookOpen, ChevronRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
+import { PathIcon } from "./path-icon";
 
 import { Button } from "@/components/ui/button";
 import { Tag } from "@/components/ui/tag";
@@ -12,14 +13,10 @@ export function PathCard({ path }: { path: Path }) {
 
   return (
     <article className="paper-path-row">
-      <BookOpen className="paper-path-icon" aria-hidden="true" size={32} strokeWidth={1.5} />
+      <PathIcon title={path.title} className="paper-path-icon" size={32} />
       <div className="min-w-0">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Tag status="success">{PATH_TYPE_LABELS[path.type]}</Tag>
-            <span className="text-xs text-[var(--text-secondary)]">{PATH_STATUS_LABELS[path.status]}</span>
-          </div>
           <h3 className="mt-3 text-xl font-semibold">
             <Link href={`/paths/${path.id}`} className="hover:text-[var(--brand-primary)]">
               {path.title}
@@ -32,12 +29,16 @@ export function PathCard({ path }: { path: Path }) {
           ) : null}
         </div>
       </div>
-      <p className="mt-3 text-sm leading-6 text-[var(--text-secondary)]">{path.goal}</p>
       <p className="mt-4 text-sm">
         当前阶段：<strong>{currentStage?.title ?? "尚未设置"}</strong>
       </p>
       <details className="path-row-management">
         <summary>管理路径</summary>
+        <p className="text-sm leading-6 text-[var(--text-secondary)]">{path.goal}</p>
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <Tag status="success">{PATH_TYPE_LABELS[path.type]}</Tag>
+          <span className="text-xs text-[var(--text-secondary)]">{PATH_STATUS_LABELS[path.status]}</span>
+        </div>
       <div className="mt-3 flex flex-wrap gap-2">
         {path.status === "active" ? (
           <form action={updatePathStatus}>

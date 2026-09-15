@@ -22,6 +22,7 @@ test("下一步行动：按时间调整密度并把真实行动保存为足迹",
   await page.getByLabel("阶段 2 名称").fill("完整演奏");
   await page.getByRole("button", { name: "确认建立 Path" }).click();
   await page.getByRole("heading", { name: pathTitle }).getByRole("link").click();
+  await page.getByText("伴行 · 下一步与路线调整", { exact: true }).click();
 
   const panel = page
     .getByRole("heading", { name: "按这次可用时间想下一步" })

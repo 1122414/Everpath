@@ -24,7 +24,7 @@ export function PlatformWorkspace({library,extension,companion,paths,issues}:{li
   }, []);
   function selectTab(id: string) {
     setActive(id);
-    window.history.replaceState(null, "", "#" + id);
+    window.history.replaceState(window.history.state, "", "#" + id);
   }
   return <div className="paper-workspace grid gap-8"><div role="tablist" aria-label="平台分区" className="paper-tabs flex-wrap">{TABS.map((tab, index) => <button key={tab.id} id={"tab-" + tab.id} role="tab" type="button" aria-selected={active === tab.id} aria-controls={tab.id} tabIndex={active === tab.id ? 0 : -1} onClick={() => selectTab(tab.id)} onKeyDown={(event) => {
     const offset = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;

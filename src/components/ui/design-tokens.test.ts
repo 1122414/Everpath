@@ -29,6 +29,10 @@ function colorVariable(css: string, name: string) {
 }
 
 describe("设计令牌对比度", () => {
+  it("灰绿主按钮的白色文字达到 WCAG AA 4.5:1", () => {
+    const css = readFileSync("src/app/globals.css", "utf8");
+    expect(contrast("#ffffff", colorVariable(css, "green-700"))).toBeGreaterThanOrEqual(4.5);
+  });
   it("普通字号的次要文字在页面底色上达到 WCAG AA 4.5:1", () => {
     const css = readFileSync("src/app/globals.css", "utf8");
 

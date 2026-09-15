@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { PathCard } from "./path-card";
 import { PATH_STATUS_LABELS, PATH_STATUSES, type Path, type PathStatus } from "./types";
 
-const PAGE_SIZE = 6;
+const PAGE_SIZE = 4;
 
 export function PathList({ paths }: { paths: Path[] }) {
   const [status, setStatus] = useState<PathStatus>("active");

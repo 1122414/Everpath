@@ -55,6 +55,7 @@ for (const viewport of viewports) {
     await page.getByLabel("阶段 2 名称").fill("独立完成");
     await page.getByRole("button", { name: "确认建立 Path" }).click();
     await page.getByRole("heading", { name: pathTitle }).getByRole("link").click();
+  await page.getByText("伴行 · 下一步与路线调整", { exact: true }).click();
 
     const routeHeading = page.getByRole("heading", { name: "完整阶段路线" });
     const workbench = page.getByRole("region", { name: "伴行工作台" });

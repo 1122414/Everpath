@@ -30,7 +30,10 @@ test("建立第一条路径：编辑阶段顺序并暂停", async ({ page }) => 
   await expect(page.getByText("当前阶段：").locator("..")).toContainText("建立写作节奏");
   await expect(page.getByText(/\d+%/)).toHaveCount(0);
 
+  await page.getByText("管理路径", { exact: true }).click();
   await page.getByRole("button", { name: `暂停 ${pathTitle}` }).click();
+  await page.getByRole("tab", { name: /已暂停/ }).click();
+  await page.getByText("管理路径", { exact: true }).click();
   await expect(page.getByRole("button", { name: `继续 ${pathTitle}` })).toBeVisible();
 });
 

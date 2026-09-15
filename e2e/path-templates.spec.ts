@@ -13,6 +13,7 @@ test("官方 Path 模板：编辑吉他路线并保留来源版本", async ({ pa
   await page.getByRole("button", { name: "开始记录我的路" }).click();
 
   await page.goto("/paths/new");
+  await page.getByText("从已有模板开始", { exact: true }).click();
   await expect(page.getByRole("heading", { name: "三套官方 Path 模板" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "吉他入门：从节拍到完整演奏" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "实战 Web 编程：从需求到上线" })).toBeVisible();

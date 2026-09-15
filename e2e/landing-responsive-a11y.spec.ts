@@ -98,7 +98,7 @@ test("键盘核心流程：注册、建立 Path、记录足迹并主动进境", 
   await page.keyboard.press("Enter");
 
   await expect(page).toHaveURL(/\/paths$/);
-  await tabTo(page, page.getByRole("link", { name: "新建 Path" }));
+  await tabTo(page, page.getByRole("link", { name: "建立路径" }));
   await page.keyboard.press("Enter");
 
   await expect(page).toHaveURL(/\/paths\/new$/);

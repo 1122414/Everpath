@@ -11,6 +11,7 @@ describe("路径目录展示", () => {
   it("路径较多时可翻页，搜索会回到有效页", async () => {
     const user = userEvent.setup();
     render(<PathList paths={paths} />);
+    expect(screen.getAllByRole("article")).toHaveLength(4);
     expect(screen.queryByRole("link", { name: "写作路径 7" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "下一页" }));
     expect(screen.getByRole("link", { name: "写作路径 7" })).toHaveAttribute("href", "/paths/p7");
